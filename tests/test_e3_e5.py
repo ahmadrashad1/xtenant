@@ -132,3 +132,40 @@ def test_no_third_party_breach_published_before_disclosure():
     for row in csv.DictReader(E5_PATH.open()):
         if row["verdict"] == "BREACH" and row["subject"] not in ("crm_a", "crm_b"):
             assert row["subject"] in disclosure and row["resource"] in disclosure
+
+
+# --- Module 3, Task 3.4: the E5 driver --------------------------------------
+
+def test_e5_refuses_an_empty_corpus(tmp_path):
+    """Review Focus 5: zero requests produce zero findings, which reads as a
+    clean result. It must fail instead."""
+    import json
+    import pytest
+    from tools.run_experiment import main
+    corpus = tmp_path / "corpus.json"
+    corpus.write_text(json.dumps([]))
+    with pytest.raises(SystemExit, match="corpus"):
+        main(["--subject", "windmill", "--experiment", "E5",
+              "--dsn", "postgresql://127.0.0.1/none",
+              "--base-url", "http://127.0.0.1:1",
+              "--corpus", str(corpus), "--out", str(tmp_path)])
+
+
+def test_e5_requires_a_base_url(tmp_path):
+    import pytest
+    from tools.run_experiment import main
+    with pytest.raises(SystemExit, match="base-url"):
+        main(["--subject", "windmill", "--experiment", "E5",
+              "--dsn", "postgresql://127.0.0.1/none", "--out", str(tmp_path)])
+
+
+@pytest.mark.skipif(not E5_PATH.exists(), reason="E5 has not been run")
+def test_e5_reports_both_dimensions():
+    rows = list(csv.DictReader(E5_PATH.open()))
+    assert {r["dimension"] for r in rows} == {"read", "write"}
+
+
+@pytest.mark.skipif(not E5_PATH.exists(), reason="E5 has not been run")
+def test_e5_classifies_only_cross_tenant_pairs():
+    for row in csv.DictReader(E5_PATH.open()):
+        assert row["pair_axis"] == "TAC"

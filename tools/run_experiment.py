@@ -30,6 +30,8 @@ E3_HEADER = ["subject", "table", "rls", "forced", "policies",
              "tenant_bound", "tenant_bound_text_only", "flags"]
 E4_HEADER = ["subject", "fault_id", "layer", "target", "expected_verdict",
              "detected", "is_control", "evidence"]
+E5_HEADER = ["subject", "resource", "pair_axis", "dimension", "verdict",
+             "attacker", "victim", "evidence_ref"]
 E6_HEADER = ["configuration", "faults_detected", "faults_total", "controls",
              "false_positives", "precision", "recall", "probe_errors",
              "status", "note"]
@@ -150,6 +152,82 @@ def run_e4(subject: str, dsn: str) -> list[dict]:
     return rows
 
 
+def run_e5(subject: str, dsn: str, base_url: str, corpus_path: str,
+           out_dir: pathlib.Path) -> list[dict]:
+    """Measure both layers against a running subject and join them.
+
+    The two probes never see each other: the database probe asks the database
+    what it permits, the replay asks the application, and the oracle joins them
+    on (resource, ordered principal pair). Every verdict writes an evidence
+    file, so a reader can re-derive it rather than take the row on trust.
+    """
+    import json
+
+    from xtenant.capture import load_corpus
+    from xtenant.dbprobe import probe_all
+    from xtenant.oracle import join
+    from xtenant.provision import provision
+    from xtenant.replay import replay
+    from xtenant.seed import seed_subject
+
+    corpus = load_corpus(corpus_path)
+    if not corpus:
+        raise SystemExit(
+            f"empty corpus at {corpus_path}: zero requests would produce zero "
+            f"findings, which reads as a clean result")
+
+    adapter = adapter_for(subject)
+    factory = _conn_factory(dsn)
+    principals = provision(adapter, tenants=2, roles_per_tenant=1,
+                           operator=False)
+    seed_subject(factory, adapter, principals)
+
+    db_results = probe_all(factory, adapter, principals, adapter.resources())
+
+    app_results = []
+    for request in corpus:
+        owner = next((p for p in principals
+                      if p.id == request.principal_id), None)
+        for attacker in principals:
+            if owner is None or attacker.tenant == owner.tenant:
+                continue
+            app_results.append(replay(request, attacker, adapter,
+                                      base_url=base_url, victim=owner))
+
+    evidence_dir = out_dir / "evidence"
+    evidence_dir.mkdir(parents=True, exist_ok=True)
+
+    rows: list[dict] = []
+    for dimension in ("read", "write"):
+        for index, finding in enumerate(join(app_results, db_results,
+                                             dimension=dimension)):
+            ref = evidence_dir / f"E5-{subject}-{dimension}-{index}.json"
+            ref.write_text(json.dumps({
+                "resource": finding.resource,
+                "verdict": finding.verdict,
+                "dimension": dimension,
+                "attacker": finding.pair.attacker.id,
+                "victim": finding.pair.victim.id,
+                "app": {"status": finding.app_evidence.status,
+                        "permitted": finding.app_evidence.permitted,
+                        "leaked_markers": finding.app_evidence.leaked_markers},
+                "db": {"visible_rows": finding.db_evidence.visible_rows,
+                       "foreign_rows": finding.db_evidence.foreign_rows,
+                       "write_reach": finding.db_evidence.write_reach,
+                       "foreign_write_reach":
+                           finding.db_evidence.foreign_write_reach},
+            }, indent=1))
+            rows.append({
+                "subject": subject, "resource": finding.resource,
+                "pair_axis": finding.pair.axis, "dimension": dimension,
+                "verdict": finding.verdict,
+                "attacker": finding.pair.attacker.id,
+                "victim": finding.pair.victim.id,
+                "evidence_ref": str(ref.relative_to(out_dir.parent)),
+            })
+    return rows
+
+
 def run_e6(subject: str, dsn: str) -> list[dict]:
     """Ablate the instrument: which layers detect which faults.
 
@@ -196,15 +274,27 @@ def main(argv: list[str] | None = None) -> int:
                         choices=["E3", "E4", "E5", "E6"])
     parser.add_argument("--dsn", default=None,
                         help="Postgres DSN; required for E3 and E4")
+    parser.add_argument("--base-url", default=None,
+                        help="the running subject; required for E5")
+    parser.add_argument("--corpus", default=None,
+                        help="captured request corpus; required for E5")
     parser.add_argument("--out", default="results")
     args = parser.parse_args(argv)
 
     out = pathlib.Path(args.out) / f"{args.experiment}-{args.subject}.csv"
 
     if args.experiment == "E5":
-        raise SystemExit(
-            "E5 needs a running subject and a captured corpus; it is produced "
-            "by the field-study task, not by this path yet")
+        if not args.base_url:
+            raise SystemExit("E5 needs --base-url: the running subject")
+        if not args.corpus:
+            raise SystemExit("E5 needs --corpus: a captured request corpus")
+        if not args.dsn:
+            raise SystemExit("E5 needs --dsn")
+        write_csv(out, E5_HEADER,
+                  run_e5(args.subject, args.dsn, args.base_url, args.corpus,
+                         pathlib.Path(args.out)))
+        print(f"wrote {out}")
+        return 0
     if not args.dsn:
         raise SystemExit(f"{args.experiment} needs --dsn")
 
