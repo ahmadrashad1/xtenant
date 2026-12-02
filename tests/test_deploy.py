@@ -62,3 +62,50 @@ def test_deployment_is_reachable_and_tears_down_cleanly():
     finally:
         teardown(deployment)
     assert not any(container_exists(n) for n in deployment.container_names)
+
+
+def test_start_returns_none_instead_of_raising_on_timeout(monkeypatch):
+    """A slow image pull must degrade to a skip, not an exception.
+
+    Found in practice: the first real deployment attempt exceeded the start
+    timeout, the TimeoutExpired propagated out of deploy(), and the cleanup
+    path never ran -- leaving a container behind.
+    """
+    import subprocess as sp
+
+    from tools import deploy_subject
+
+    def boom(argv, timeout=0):
+        raise sp.TimeoutExpired(argv, timeout)
+
+    monkeypatch.setattr(deploy_subject, "_run", boom)
+    assert deploy_subject._start(
+        {"name": "n", "image": "i", "env": {}}, "net") is None
+
+
+def test_deploy_cleans_up_when_a_container_cannot_start(monkeypatch):
+    from tools import deploy_subject
+
+    removed: list[str] = []
+
+    def fake_run(argv, timeout=0):
+        if argv[:3] == ["podman", "rm", "-f"]:
+            removed.append(argv[3])
+        class R:
+            returncode = 0
+        return R()
+
+    monkeypatch.setattr(deploy_subject, "_run", fake_run)
+    monkeypatch.setattr(deploy_subject, "_ensure_network", lambda *a, **k: None)
+    monkeypatch.setattr(deploy_subject, "_await_database", lambda *a, **k: None)
+    monkeypatch.setattr(deploy_subject, "_start",
+                        lambda spec, net: None if "server" in spec["name"]
+                        else spec["name"])
+    assert deploy_subject.deploy("windmill", timeout=1.0) is None
+    assert "xtenant-wm-db" in removed
+
+
+def test_pull_is_a_separate_step_with_its_own_timeout():
+    from tools.deploy_subject import PULL_TIMEOUT, pull_images
+    assert PULL_TIMEOUT >= 1800
+    assert callable(pull_images)

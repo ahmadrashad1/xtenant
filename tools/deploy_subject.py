@@ -82,8 +82,28 @@ class Deployment:
     container_names: list[str] = field(default_factory=list)
 
 
+#: Pulling a subject's images is a download, not a deployment step, so it gets
+#: its own generous budget. Conflating the two made a slow pull look like a
+#: broken harness and, worse, let the timeout escape the cleanup path.
+PULL_TIMEOUT = 3600.0
+
+
 def _run(argv: list[str], timeout: float = 300.0) -> subprocess.CompletedProcess:
     return subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+
+
+def pull_images(subject: str, timeout: float = PULL_TIMEOUT) -> list[str]:
+    """Pull every image `subject` needs. Returns the ones that failed."""
+    spec = SUBJECTS[subject]
+    images = {spec["db"]["image"]} | {c["image"] for c in spec["containers"]}
+    failed = []
+    for image in sorted(images):
+        try:
+            if _run(["podman", "pull", image], timeout=timeout).returncode != 0:
+                failed.append(image)
+        except subprocess.TimeoutExpired:
+            failed.append(image)
+    return failed
 
 
 def container_exists(name: str) -> bool:
@@ -119,7 +139,12 @@ def _start(spec: dict, network: str) -> str | None:
     for key, value in spec.get("env", {}).items():
         argv += ["-e", f"{key}={value}"]
     argv.append(spec["image"])
-    result = _run(argv, timeout=900.0)
+    try:
+        result = _run(argv, timeout=300.0)
+    except subprocess.TimeoutExpired:
+        # Degrade to "could not start" so deploy() cleans up and the caller
+        # skips, rather than letting the exception escape the cleanup path.
+        return None
     return None if result.returncode != 0 else spec["name"]
 
 
@@ -137,16 +162,22 @@ def deploy(subject: str, timeout: float = 300.0) -> Deployment | None:
     _ensure_network(network, spec["network_internal"])
 
     started: list[str] = []
-    for part in [spec["db"], *spec["containers"]]:
-        name = _start(part, network)
-        if name is None:
-            for existing in started:
-                _run(["podman", "rm", "-f", existing])
-            return None
-        started.append(name)
-        if part is spec["db"]:
-            _await_database(part["publish"], timeout=timeout)
-
+    try:
+        for part in [spec["db"], *spec["containers"]]:
+            name = _start(part, network)
+            if name is None:
+                for existing in started:
+                    _run(["podman", "rm", "-f", existing])
+                _run(["podman", "network", "rm", "-f", network])
+                return None
+            started.append(name)
+            if part is spec["db"]:
+                _await_database(part["publish"], timeout=timeout)
+    except subprocess.TimeoutExpired:
+        for existing in started:
+            _run(["podman", "rm", "-f", existing])
+        _run(["podman", "network", "rm", "-f", network])
+        return None
     base_url = f"http://127.0.0.1:{spec['host_port']}"
     deployment = Deployment(
         subject=subject, base_url=base_url,
