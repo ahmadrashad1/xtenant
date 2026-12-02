@@ -1137,5 +1137,17 @@
   "tenant_column": [],
   "schema_per_tenant": [],
   "complete": true
+ },
+ "izhaorui/Zr.Admin.NET": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "Finbuckle/Finbuckle.MultiTenant": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
  }
 }
