@@ -93,9 +93,16 @@ def _function_bodies(conn) -> dict[str, str]:
     return {name: body for name, body in rows}
 
 
-def audit(conn, tenant_columns: tuple[str, ...] = DEFAULT_TENANT_COLUMNS
-          ) -> StructuralReport:
-    """Audit database-enforced tenant isolation in the connection's database."""
+def audit(conn, tenant_columns: tuple[str, ...] = DEFAULT_TENANT_COLUMNS,
+          resolve_functions: bool = True) -> StructuralReport:
+    """Audit database-enforced tenant isolation in the connection's database.
+
+    `resolve_functions=False` reads policy expressions only, which is what a
+    text-level scan can do. The difference between the two is the measurement
+    that justifies resolving at all: on a subject whose predicate lives inside
+    a function, the text-only count is far lower and the wrong conclusion
+    follows from it.
+    """
     tables = conn.execute(
         "select c.relname, c.relrowsecurity, c.relforcerowsecurity "
         "from pg_class c join pg_namespace n on n.oid = c.relnamespace "
@@ -117,7 +124,7 @@ def audit(conn, tenant_columns: tuple[str, ...] = DEFAULT_TENANT_COLUMNS
     ).fetchall():
         policies.setdefault(table, []).append((qual, with_check))
 
-    bodies = _function_bodies(conn)
+    bodies = _function_bodies(conn) if resolve_functions else {}
 
     audited: list[TableAudit] = []
     for name, rls_enabled, rls_forced in tables:

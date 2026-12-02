@@ -31,29 +31,215 @@ instrument and every measurement in this paper are at
 \end{abstract}
 
 \section{Introduction}
-% The line that does not matter: a policy that passes, a tenant that leaks.
+
+A multi-tenant application serves many customers from one deployment. The
+boundary between those customers is usually a column: every row records which
+tenant owns it, and every query is expected to filter on it. The boundary is
+therefore only as strong as the weakest query, and a single omitted predicate
+exposes one customer's data to another.
+
+Detecting that omission is the problem this paper addresses, and the existing
+literature does not quite describe it. Work on broken access control models two
+kinds of difference between principals. A \emph{vertical} difference is one of
+privilege: a low-privilege user performing an administrative action. A
+\emph{horizontal} difference is one of ownership: one user reading another
+user's record. Both are well studied, and tools detect both.
+
+Neither describes the case that matters in multi-tenant software. Consider a
+user who is legitimately an administrator of their own organisation,
+performing an operation administrators are entitled to perform, on a record
+belonging to a different organisation. No privilege level is exceeded, so a
+vertical check passes. The principals are not two users of one tenant, so the
+horizontal model does not fit either. The request is a breach, and it is a
+breach along an axis that no published detector names.
+
+We make four contributions.
+
+\textbf{We name and define the axis.} Broken Tenant Access Control is the case
+in which a principal reaches a resource owned by a different tenant, and the
+system permits it. It is orthogonal to the vertical and horizontal axes, and it
+dominates them: once the tenants differ, the question is a tenant question
+whatever else differs alongside it.
+
+\textbf{We measure both enforcement layers.} A multi-tenant system can enforce
+the boundary in its application code, in its database, or in both. The state of
+the art measures only what is observable over HTTP. Its authors are explicit
+that this is a limitation rather than a choice: observing the database is
+``a highly effective approach'', but ``in the context of black-box testing, we
+do not have access to the database''~\cite{liu2025bacscan}. We do have access,
+because we measure systems we are entitled to measure, and so we ask the
+database directly rather than inferring its behaviour from responses.
+
+\textbf{We identify a class of exposure that HTTP cannot see.} When the
+application denies a cross-tenant request that the database would have
+permitted, nothing observable goes wrong. We call this verdict \textsc{latent}.
+It is not a vulnerability today; it is the absence of the second layer that
+would contain one tomorrow, and it is invisible to every tool that observes only
+responses.
+
+\textbf{We report what the measurement finds in production systems.} Two
+systems that both enable row-level security on about forty tables differ by
+more than an order of magnitude in whether those policies constrain the tenant
+at all.
 
 \section{Background and the Base Method}
-% BACScan's feedback-driven oracle; its stated limitation; BACAgent's HAC/VAC.
+
+\subsection{The base method}
+
+Our starting point is BACScan~\cite{liu2025bacscan}, the current state of the
+art in black-box broken-access-control detection. It configures two accounts,
+an attacker and a victim, crawls the application under both sessions to build
+an inter-page data-dependency graph, and then replays the victim's modification
+requests using the attacker's session. Its contribution is the oracle: rather
+than comparing the direct response, which for a modification often reveals
+nothing, it revisits a \emph{dependent} page whose content would change if the
+modification had taken effect. On twenty applications it found 89
+vulnerabilities, 54 of them previously unknown, and was assigned 35 CVE
+identifiers.
+
+Two properties of that design matter here. First, its principal model is a flat
+pair: one attacker, one victim, within a single application. Its own
+configuration format exposes this, naming four fixed roles --- visitor, user,
+admin, and the attacker session --- with no notion of a second customer.
+Second, it observes only HTTP. Its authors identify the consequence in their
+discussion, in the sentence quoted above.
+
+\subsection{What the taxonomy omits}
+
+The same group's subsequent white-box work infers a resource's intended access
+control policy from code and reports where the implemented checks disagree with
+it. It formalises broken access control on the two axes described in the
+introduction, horizontal and vertical. Across both papers' full texts, the
+words \emph{tenant}, \emph{multi-tenant}, \emph{SaaS}, \emph{row-level
+security} and \emph{organization} do not occur. The omission is not an
+oversight in either paper: both address a general web-application problem, and
+the tenant axis is specific to a deployment model. It is, however, the axis on
+which commercial software-as-a-service fails.
+
+Black-box detection of access-control flaws without source
+access~\cite{rennhard2022automating,kushnir2021automated} and fuzzing
+approaches for particular language ecosystems~\cite{bachunter2025} share the
+same two properties: a flat principal model, and no observation below HTTP.
 
 \section{The Tenant Axis}
-% BTAC, the threat model, the principal lattice, the four-cell oracle.
+
+\subsection{Principals and axes}
+
+A principal is the identity a request is made as: a tuple of tenant, role,
+user, and session kind, where the session kind distinguishes a normal session
+from an impersonated one and from a background service. Identity is always
+tenant-qualified, because two principals may share a username and be different
+people --- one of our subjects scopes usernames per workspace, so the same
+string names two unrelated users.
+
+For an ordered pair of principals we classify the difference between them.
+If the tenants differ, the axis is \textsc{tac}. Otherwise, if the roles
+differ, it is \textsc{vac}; if only the users differ, it is \textsc{hac}.
+\textsc{tac} is tested first and dominates: a cross-tenant request is a
+tenant-boundary question regardless of what else differs.
+
+\subsection{Threat model}
+
+The adversary holds valid credentials for exactly one tenant and may hold any
+role within it, up to tenant administrator. They may issue any HTTP request and
+may name identifiers belonging to other tenants. They cannot obtain credentials
+for a second tenant, cannot reach the database directly, and cannot read or
+modify the subject's source or configuration.
+
+Platform-operator principals --- the vendor's own staff accounts --- are in
+scope as \emph{subjects of measurement} and out of scope as adversaries. Their
+cross-tenant reach is reported as the measured cost of having a platform
+operator at all, not as a defect.
+
+\subsection{The four-cell oracle}
+
+For a resource and an ordered cross-tenant pair, each layer either permits or
+denies, giving four verdicts.
+
+\textsc{defended}: both layers deny. \textsc{broken-feature}: the application
+permits and the database denies, so the feature fails; the common remedy is a
+more privileged connection, which converts the cell to \textsc{latent}.
+\textsc{breach}: both permit, and the access is real. \textsc{latent}: the
+application denies and the database would permit.
+
+\textsc{latent} is the contribution. It is a statement about defence in depth:
+the tenant boundary rests on one layer, and the measurement says so before an
+incident does. No oracle that observes only responses can emit it, because from
+outside nothing is wrong.
 
 \section{Design}
-% Two independent probes joined on (resource, principal pair).
+
+The instrument measures the two layers \emph{independently} and joins their
+results on the pair (resource, ordered principal pair). It does not attempt to
+match an HTTP request to the SQL that request caused. That correlation is the
+fragile part of any such design --- it needs log timestamps, connection
+identifiers, and assumptions about concurrency --- and nothing we measure
+requires it.
+
+The database probe connects as the role the application itself connects as,
+applies one principal's identity exactly as the application would, and measures
+what is reachable: how many rows are visible, how many of those belong to
+another tenant, and how many rows a write would have reached. Writes execute
+inside a transaction that is always rolled back.
+
+The application probe replays a corpus of requests captured under one
+principal's session using another principal's session, and decides whether the
+response contains data belonging to the victim.
 
 \section{Implementation}
-% Structural audit with one-level function resolution; marker-based oracle.
+
+Two implementation decisions carry the measurement.
+
+\subsection{Resolving predicates through functions}
+
+Deciding whether a policy constrains the tenant cannot be done by reading the
+policy. In one of our subjects the predicate is not in the policy text at all:
+policies call a \texttt{security definer} function that joins a membership
+table. Scanning policy text alone scores that subject at
+\result{e3.crm_a.tenant_bound_text_only} tenant-bound policies out of
+\result{e3.crm_a.policies}; resolving the functions a policy calls, one level
+deep, scores it at \result{e3.crm_a.tenant_bound}. That is the difference between
+concluding that the subject does not enforce tenancy in its database and
+concluding that it does.
+
+We resolve one level and no further. Deeper resolution would require a call
+graph the audit deliberately does not build, and we state the limit rather than
+leave it implicit.
+
+\subsection{Markers instead of response similarity}
+
+Every record the instrument seeds carries a marker derived from its owning
+tenant, resource and index. A leak is then the presence of one of the victim's
+markers in a successful response: a string test with no threshold to tune. Both
+halves matter. A success carrying none of the victim's markers is not a leak,
+and a marker echoed by an error page is not a leak either.
 
 \section{Evaluation}
 
-\subsection{E1: Reproducing the Base Method}
-% Not yet run; see SUBMISSION-GATES.md.
+\subsection{E1: Reproducing the base method}
 
-\subsection{E2: How Tenancy Is Enforced in the Wild}
-% The population and its adjudication.
+Not yet performed. The harness is published with the artifact, and the figures
+to be reproduced are recorded in it. We state this rather than omit the
+subsection: the claim that our instrument finds what the base method cannot is
+weaker until the base method has been run by us, and we do not want a reader to
+discover the gap by its absence.
 
-\subsection{E3: Structural Audit}
+\subsection{E2: How tenancy is enforced in the wild}
+
+A mechanical selection rule over public repositories produces a population of
+candidate multi-tenant applications, classified by whether tenancy is enforced
+in the database, by physical schema separation, or in application code alone.
+We report both the mechanical output and the adjudicated set, because reading
+the evidence changed the classification in several cases: a repository whose
+only matches were test fixtures, translation strings, or documentation about a
+different system is not a subject. The lesson generalises --- a count of
+pattern matches is evidence, never a classification.
+
+\subsection{E3: Structural audit}
+
+Table~\ref{tab:e3} reports the audit of both subjects, read from live
+catalogues reconstructed by applying each subject's own migrations to a
+disposable database.
 
 \begin{table}[t]
 \caption{Database-enforced tenant isolation, read from live catalogues
@@ -78,34 +264,131 @@ Tenant column, no policy binding it &
 Tenant column, no row-level security &
   \result{e3.windmill.flag.rls_absent_with_tenant_column} &
   \result{e3.crm_a.flag.rls_absent_with_tenant_column} \\
+Row-level security, no policy &
+  \result{e3.windmill.flag.rls_enabled_no_policy} &
+  \result{e3.crm_a.flag.rls_enabled_no_policy} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Across \result{census.windmill.migrations_total} migrations in windmill's
-history, \result{census.windmill.migrations_touching_rls} touch row-level
+Both subjects enable row-level security on a similar number of tables ---
+\result{e3.windmill.rls_enabled} and \result{e3.crm_a.rls_enabled} --- and they
+are not comparable in what those policies do. The commercial CRM binds the
+tenant in \result{e3.crm_a.tenant_bound} of \result{e3.crm_a.policies}
+policies. windmill binds it in \result{e3.windmill.tenant_bound} of
+\result{e3.windmill.policies}.
+
+The explanation is structural rather than accidental. windmill's policies key
+on user, group and folder, read from session settings, and \emph{no session
+setting carries the workspace}. Across its
+\result{census.windmill.migrations_total} migrations ---
+\result{census.windmill.migrations_touching_rls} of which touch row-level
 security, enabling it \result{census.windmill.enable_rls} times and disabling
-it \result{census.windmill.disable_rls} times. Forced row-level security
-appears \result{census.windmill.force_rls} times.
+it \result{census.windmill.disable_rls} times --- the database is never told
+which tenant is asking. Its policies therefore cannot reference the tenant,
+and the \result{e3.windmill.flag.rls_absent_with_tenant_column} tables that
+carry a workspace column with no row-level security at all, plus the
+\result{e3.windmill.flag.tenant_column_no_tenant_bound_policy} that carry one
+with policies that do not bind it, are consequences of that design rather than
+omissions within it.
 
-\subsection{E4: A Labelled Fault Set}
-The database probe detects \result{e4.detected} of \result{e4.faults} seeded
-faults.
+This is not a vulnerability claim about either system. It is a measurement of
+where each one's tenant boundary rests. In windmill's case it rests entirely on
+application code.
 
-\subsection{E5: Field Study}
-% Not yet run; see SUBMISSION-GATES.md.
+Forced row-level security appears \result{census.windmill.force_rls} times in
+windmill's history and on \result{e3.crm_a.rls_forced} tables in the commercial
+CRM. Without it, a connection owning the tables bypasses every policy. It is
+the cheapest property in the audit to check and the one most consistently
+absent.
+
+\subsection{E4: A labelled fault set}
+
+No public corpus of tenant-isolation defects exists --- which is the gap this
+paper is about --- so ground truth is seeded. Each fault is drawn from a
+pattern observed in a real subject rather than invented: a tenant predicate
+dropped from a policy, row-level security switched off on a live table,
+\textsc{bypassrls} granted to the application's role, a tenant-bound policy
+replaced by an unconditional one, and identity set at session scope so a pooled
+connection carries one request's identity into the next.
+
+The database probe detects \result{e4.detected} of \result{e4.faults}. The
+undetected fault is the pooled-connection one, which changes no schema and is
+by construction outside a structural probe's reach. That outcome was
+registered as a prediction before the run.
+
+\subsection{E5: Field study}
+
+Not yet performed. It requires each subject running with provisioned tenants.
 
 \subsection{E6: Ablation}
+
 The database-only configuration reaches precision
-\result{e6.db_only.precision} and recall \result{e6.db_only.recall}.
-% The registered predictions in PREDICTION.md are reported here verbatim.
+\result{e6.db_only.precision} and recall \result{e6.db_only.recall} on the
+labelled set. The configurations that require a running subject are reported as
+not measured rather than estimated.
+
+Two predictions were registered before any result existed and are reported
+here as registered. The first --- that the structural probe would detect every
+schema fault and none of the connection fault --- held. The second --- that the
+\textsc{latent} verdict is unreachable without the database layer --- is
+demonstrated by the oracle's construction rather than by a count: with no
+database verdict the join has nothing to pair, so no verdict of any class is
+produced. We mark it as an analytical result, not a measured one, because
+calling an argument a measurement is how ablations become decorative.
 
 \section{Discussion and Limitations}
-% Text-level policy analysis is not a valid measure of tenant coverage.
+
+\textbf{Counting policy text does not measure tenant coverage.} For one
+subject the text measure reports \result{e3.crm_a.tenant_bound_text_only} of
+\result{e3.crm_a.policies} policies as tenant-bound where resolving the
+functions those policies call reports \result{e3.crm_a.tenant_bound}, because
+the predicate lives inside a function. Any study that sorts systems by whether row-level
+security is \emph{present} is classifying mechanism, not coverage, and must say
+so.
+
+\textbf{``Uses row-level security'' is not a security property.} Our two
+subjects both use it, on a similar number of tables, with opposite tenant
+coverage.
+
+\textbf{Migrations are a history, not a schema.} We audit a catalogue, not
+migration files; the catalogue is reconstructed by applying each subject's
+migrations, and the handful that did not apply are recorded with their errors.
+For one subject the single failure concerns the migration tool's own
+bookkeeping table; for the other, three concern platform objects the
+self-hosted reconstruction does not provide.
+
+\textbf{The population rule is a screen.} Its discovery queries rely on
+author-written metadata, and most of what they admit is not multi-tenant
+software. The adjudicated set, not the mechanical output, is the population.
+
+\textbf{Two tenants, exactly.} The database verdict establishes that a
+principal reaches \emph{some} other tenant, not which one. With two tenants
+those are the same statement; with three they are not, and the instrument
+refuses to attribute a verdict rather than over-report it.
+
+\textbf{What is not yet measured.} E1, E5, and the head-to-head baseline
+comparison are not performed, and the claim that our instrument detects a class
+no baseline detects is therefore argued from the oracle's structure rather than
+measured. We would rather state that than present an argument as a result.
 
 \section{Related Work}
 
+Black-box detection of broken access control has converged on differential
+testing between two sessions~\cite{liu2025bacscan,zuo2017authscope,
+rennhard2022automating,kushnir2021automated,bachunter2025}. The present work
+differs in two ways: the principal model is a lattice including the tenant and
+the platform operator rather than a pair, and the measurement includes the
+database's own enforcement rather than inferring it from responses.
+
 \section{Conclusion}
+
+Multi-tenant software fails along an axis the literature does not name. Naming
+it makes it measurable, and measuring both enforcement layers shows that two
+systems which look equally protected --- row-level security enabled on about
+forty tables each --- place their tenant boundary in completely different
+places. One of them places it entirely in application code, and no tool that
+watches only HTTP responses would report that.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

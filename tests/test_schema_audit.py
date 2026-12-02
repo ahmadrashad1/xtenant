@@ -54,3 +54,16 @@ def test_subject_with_no_rls_reports_finding_not_empty(pg_no_rls):
 
 def test_no_rls_subject_still_lists_its_tables(pg_no_rls):
     assert table_of(audit(pg_no_rls), "customer").rls_enabled is False
+
+
+def test_text_only_audit_misses_predicates_hidden_in_functions(pg):
+    """The measurement that justifies resolving function bodies at all."""
+    resolved = table_of(audit(pg), "doc_via_fn").tenant_bound_policies
+    text_only = table_of(audit(pg, resolve_functions=False),
+                         "doc_via_fn").tenant_bound_policies
+    assert resolved == 1 and text_only == 0
+
+
+def test_text_only_audit_still_sees_a_direct_predicate(pg):
+    assert table_of(audit(pg, resolve_functions=False),
+                    "doc").tenant_bound_policies == 1

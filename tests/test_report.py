@@ -5,7 +5,7 @@ import csv
 from xtenant.report import precision_recall, to_latex, write_csv
 
 E3_HEADER = ["subject", "table", "rls", "forced", "policies",
-             "tenant_bound", "flags"]
+             "tenant_bound", "tenant_bound_text_only", "flags"]
 LABELS_FIXTURE = {"F1", "F2", "F3", "F4"}
 FINDINGS_FIXTURE = {"F1", "F2", "F3"}
 

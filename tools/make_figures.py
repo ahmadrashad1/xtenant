@@ -37,6 +37,8 @@ def figures() -> dict[str, object]:
         out[f"{p}.rls_forced"] = sum(r["forced"] == "True" for r in rows)
         out[f"{p}.policies"] = sum(int(r["policies"]) for r in rows)
         out[f"{p}.tenant_bound"] = sum(int(r["tenant_bound"]) for r in rows)
+        out[f"{p}.tenant_bound_text_only"] = sum(
+            int(r.get("tenant_bound_text_only") or 0) for r in rows)
         for flag in ("rls_enabled_no_policy", "force_rls_absent",
                      "rls_absent_with_tenant_column",
                      "tenant_column_no_tenant_bound_policy"):
