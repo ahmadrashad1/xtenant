@@ -1726,6 +1726,119 @@
    "rls_incidental": [],
    "schema_paths": [],
    "tenant_paths": []
+  },
+  {
+   "full_name": "vercel/platforms",
+   "stars": 6731,
+   "description": "A full-stack Next.js app with multi-tenancy.",
+   "topics": [
+    "multi-tenancy",
+    "multi-tenant-applications",
+    "nextjs",
+    "tailwindcss",
+    "vercel"
+   ],
+   "language": "TypeScript",
+   "pushed_at": "2026-07-08T20:18:51Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "CopilotKit/openfuse",
+   "stars": 6637,
+   "description": "A personal agent with a browser, terminal, files, and work that keeps going built with CopilotKit and AG-UI.",
+   "topics": [],
+   "language": "TypeScript",
+   "pushed_at": "2026-12-02T00:38:24Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "agentscope-ai/agentscope-java",
+   "stars": 6552,
+   "description": "Build distributed, production-grade, long-running agents.",
+   "topics": [
+    "adk",
+    "agent",
+    "agent-framework",
+    "agentic",
+    "agentic-ai",
+    "agentscope",
+    "ai",
+    "harness",
+    "llm"
+   ],
+   "language": "Java",
+   "pushed_at": "2026-12-02T09:29:40Z",
+   "reason": null,
+   "strategy": "B: schema-per-tenant (needs manual confirmation)",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [
+    "agentscope-core/src/test/java/io/agentscope/core/tool/SchemaOnlyToolTest.java"
+   ],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "builderz-labs/mission-control",
+   "stars": 6543,
+   "description": "Self-hosted control plane for AI agents: dispatch tasks, review runs, track spend, and operate OpenClaw, Claude Code, Codex, and other runtimes.",
+   "topics": [
+    "agent-observability",
+    "agent-operations",
+    "agent-orchestration",
+    "ai-agents",
+    "claude-code",
+    "codex",
+    "developer-tools",
+    "mcp",
+    "nextjs",
+    "open-source",
+    "openclaw",
+    "self-hosted",
+    "sqlite",
+    "task-management",
+    "typescript"
+   ],
+   "language": "TypeScript",
+   "pushed_at": "2026-12-02T02:25:46Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "i18next/next-i18next",
+   "stars": 6167,
+   "description": "The easiest way to translate your NextJs apps.",
+   "topics": [
+    "i18next",
+    "next",
+    "nextjs",
+    "now",
+    "react",
+    "react-i18next",
+    "reactjs",
+    "ssr"
+   ],
+   "language": "TypeScript",
+   "pushed_at": "2026-11-30T02:23:54Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
   }
  ]
 }
