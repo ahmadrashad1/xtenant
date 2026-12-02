@@ -58,3 +58,35 @@ def test_resources_are_non_empty_and_unique():
     for adapter in (CrmAAdapter(), WindmillAdapter()):
         resources = adapter.resources()
         assert resources and len(resources) == len(set(resources))
+
+
+# --- Module 2: a third subject ----------------------------------------------
+
+def test_djangocrm_adapter_satisfies_the_protocol():
+    from xtenant.adapters import DjangoCrmAdapter
+    assert isinstance(DjangoCrmAdapter(), Adapter)
+
+
+def test_djangocrm_identity_arrives_as_its_own_setting():
+    from xtenant.adapters import DjangoCrmAdapter
+    ctx = DjangoCrmAdapter().identity_context(P)
+    assert ctx == {"app.current_org": P.tenant}
+
+
+def test_djangocrm_tenant_column_is_org_id():
+    from xtenant.adapters import DjangoCrmAdapter
+    assert DjangoCrmAdapter().tenant_column("leads_lead") == "org_id"
+
+
+def test_djangocrm_declares_org_id_as_a_candidate_column():
+    """`org_id` is in none of the audit's default candidates, so a subject
+    that names its tenant column differently must say so (finding I3)."""
+    from xtenant.adapters import DjangoCrmAdapter
+    assert "org_id" in DjangoCrmAdapter().tenant_column_candidates()
+
+
+def test_every_adapter_declares_candidate_columns():
+    from xtenant.adapters import CrmAAdapter, DjangoCrmAdapter, WindmillAdapter
+    for adapter in (CrmAAdapter(), WindmillAdapter(), DjangoCrmAdapter()):
+        candidates = adapter.tenant_column_candidates()
+        assert candidates and all(isinstance(c, str) for c in candidates)

@@ -30,6 +30,9 @@ class FixtureAdapter:
     def tenant_column(self, table: str) -> str | None:
         return "tenant_id" if table in FIXTURE_TABLES else None
 
+    def tenant_column_candidates(self) -> tuple[str, ...]:
+        return ("tenant_id",)
+
     def session_headers(self, principal: Principal) -> dict[str, str]:
         return {"X-Principal": principal.id}
 

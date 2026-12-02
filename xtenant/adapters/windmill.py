@@ -40,6 +40,9 @@ class WindmillAdapter:
     def tenant_column(self, table: str) -> str | None:
         return "workspace_id" if table in TENANT_TABLES else None
 
+    def tenant_column_candidates(self) -> tuple[str, ...]:
+        return ("workspace_id",)
+
     def session_headers(self, principal: Principal) -> dict[str, str]:
         return {"Authorization": f"Bearer {{token:{principal.id}}}"}
 

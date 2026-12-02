@@ -37,6 +37,9 @@ class CrmAAdapter:
     def tenant_column(self, table: str) -> str | None:
         return "organization_id" if table in TENANT_TABLES else None
 
+    def tenant_column_candidates(self) -> tuple[str, ...]:
+        return ("organization_id",)
+
     def session_headers(self, principal: Principal) -> dict[str, str]:
         # The bearer token is minted per principal by the provisioning step;
         # the principal id is the lookup key, never a credential itself.

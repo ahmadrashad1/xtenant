@@ -8,7 +8,7 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
-E3_SUBJECTS = ("windmill", "crm_a")
+E3_SUBJECTS = ("windmill", "crm_a", "djangocrm")
 E5_PATH = RESULTS / "E5-field.csv"
 
 #: Classes of string that must never reach a results file or the paper. Written
@@ -72,10 +72,37 @@ def test_crm_a_tenant_axis_is_present_via_functions():
     assert bound / policies > 0.5
 
 
-@pytest.mark.parametrize("subject", E3_SUBJECTS)
-def test_force_rls_is_absent_in_both_subjects(subject):
+@pytest.mark.parametrize("subject", ("windmill", "crm_a"))
+def test_force_rls_is_absent_in_the_first_two_subjects(subject):
     rows = list(csv.DictReader((RESULTS / f"E3-{subject}.csv").open()))
     assert all(r["forced"] == "False" for r in rows)
+
+
+def test_djangocrm_forces_row_level_security_on_every_protected_table():
+    """The data point that makes FORCE a distribution rather than an absence."""
+    rows = list(csv.DictReader((RESULTS / "E3-djangocrm.csv").open()))
+    protected = [r for r in rows if r["rls"] == "True"]
+    assert protected and all(r["forced"] == "True" for r in protected)
+
+
+def test_djangocrm_binds_the_tenant_in_every_policy():
+    """A subject that fully binds the tenant scores 100%, which is evidence
+    the measure does not systematically under-count."""
+    rows = list(csv.DictReader((RESULTS / "E3-djangocrm.csv").open()))
+    policies = sum(int(r["policies"]) for r in rows)
+    assert policies > 100
+    assert sum(int(r["tenant_bound"]) for r in rows) == policies
+
+
+def test_djangocrm_flags_are_recorded_as_adjudicated():
+    """All six flags on this subject are documented deliberate exclusions in
+    the subject's own source, so the findings file must say so before the
+    paper can mention them."""
+    flagged = {r["table"] for r in csv.DictReader((RESULTS / "E3-djangocrm.csv").open())
+               if r["flags"]}
+    notes = (ROOT / "FINDINGS-djangocrm.md").read_text()
+    for table in flagged:
+        assert table in notes, table
 
 
 @pytest.mark.parametrize("subject", E3_SUBJECTS)

@@ -19,7 +19,8 @@ import psycopg
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
-from xtenant.adapters import CrmAAdapter, WindmillAdapter  # noqa: E402
+from xtenant.adapters import (CrmAAdapter, DjangoCrmAdapter,  # noqa: E402
+                              WindmillAdapter)
 from xtenant.faults import CATALOGUE, apply, revert  # noqa: E402
 from xtenant.dbprobe import probe_table  # noqa: E402
 from xtenant.report import write_csv  # noqa: E402
@@ -33,7 +34,8 @@ E6_HEADER = ["configuration", "faults_detected", "faults_total", "controls",
              "false_positives", "precision", "recall", "probe_errors",
              "status", "note"]
 
-ADAPTERS = {"crm_a": CrmAAdapter, "windmill": WindmillAdapter}
+ADAPTERS = {"crm_a": CrmAAdapter, "windmill": WindmillAdapter,
+            "djangocrm": DjangoCrmAdapter}
 
 #: Tables with no fault injected, used as negative controls so precision can
 #: fall below 1.0 (review finding I5). Each is scored tenant-bound by the
@@ -77,9 +79,11 @@ def _conn_factory(dsn: str):
 
 def run_e3(subject: str, dsn: str) -> list[dict]:
     """Audit twice: resolving functions, and text-only, to measure the gap."""
+    candidates = adapter_for(subject).tenant_column_candidates()
     with psycopg.connect(dsn) as conn:
-        report = audit(conn)
-        text_only = audit(conn, resolve_functions=False)
+        report = audit(conn, tenant_columns=candidates)
+        text_only = audit(conn, tenant_columns=candidates,
+                          resolve_functions=False)
     bound_text_only = {t.table: t.tenant_referencing_policies for t in text_only.tables}
     return [{"subject": subject, "table": t.table, "rls": t.rls_enabled,
              "forced": t.rls_forced, "policies": t.policy_count,

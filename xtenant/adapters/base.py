@@ -38,6 +38,15 @@ class Adapter(Protocol):
     def tenant_column(self, table: str) -> str | None:
         """The column naming the owning tenant, or None if the table has none."""
 
+    def tenant_column_candidates(self) -> tuple[str, ...]:
+        """Column names that may name a tenant in this subject's schema.
+
+        The structural audit needs candidates, not a per-table answer, and no
+        fixed list covers every subject: one measured system names the column
+        `org_id`, which is in none of the audit's defaults. A subject that does
+        not say so would be audited as having no tenant boundary at all.
+        """
+
     def session_headers(self, principal: Principal) -> dict[str, str]:
         """HTTP headers that authenticate this principal to the application."""
 

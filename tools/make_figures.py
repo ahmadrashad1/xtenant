@@ -26,7 +26,8 @@ def figures() -> dict[str, object]:
 
     # Commercial subjects are anonymised in the key itself: the paper must not
     # contain their names, and a macro key is part of the manuscript source.
-    labels = {"windmill": "windmill", "crm_a": "crm_a", "crm_b": "crm_b"}
+    labels = {"windmill": "windmill", "crm_a": "crm_a", "crm_b": "crm_b",
+              "djangocrm": "djangocrm"}
     for subject, label in labels.items():
         rows = _rows(f"E3-{subject}.csv")
         if not rows:
