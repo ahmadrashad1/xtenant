@@ -716,5 +716,176 @@
   "tenant_column": [],
   "schema_per_tenant": [],
   "complete": true
+ },
+ "OpenAtomFoundation/pikiwidb": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "inngest/inngest": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "scripts/duckdb-session.sh",
+   "pkg/db/duckdb/migrations.go",
+   "pkg/duckdb/driver/process.go",
+   "pkg/db/duckdb/views.sql",
+   "tools/schema-dump/main_test.go",
+   "pkg/duckdb/driver/iceberg_test.go",
+   "pkg/duckdb/icebergcatalog/embedded_test.go",
+   "pkg/duckdb/icebergcatalog/smoke_test.go"
+  ],
+  "complete": true
+ },
+ "Tencent/LoopForge": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "cortexproject/cortex": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "DotNetNext/SqlSugar": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "Src/Asp.NetCore2/PgSqlTest/UserTestCases/Unita1ddys.cs",
+   "Src/Asp.Net/SqlServerTest/UserTestCases/Cases/UCodeFirst.cs",
+   "Src/Asp.Net/PgSqlTest/UserTestCases/Cases/DemoE_CodeFirst.cs",
+   "Src/Asp.NetCore2/SqlSugar/Realization/Dm/DbMaintenance/DmDbMaintenance.cs"
+  ],
+  "complete": true
+ },
+ "melgarafael/DeskcommCRM": {
+  "rls": [
+   "supabase/migrations/20260721120000_0054_followup_flows.sql",
+   "supabase/migrations/20260724000000_0066_human_cases.sql",
+   "docs/specs/02-spec-customer-360.md",
+   "triagem/scripts/complemento.sh",
+   "docs/specs/05-spec-ai-rag-handoff.md",
+   "docs/specs/01-spec-platform-base.md",
+   "docs/apostila-contribuidor.md",
+   "supabase/migrations/20260724010000_0067_org_memory.sql",
+   "docs/specs/10-spec-ai-agents-runtime.md",
+   "docs/specs/03-spec-whatsapp-waha.md",
+   "supabase/migrations/20260724120000_0068_skills_marketplace.sql",
+   "docs/specs/06-spec-nuvemshop-lgpd.md",
+   "triagem/references/complemento-do-ci.md",
+   "docs/specs/07-spec-events-workers.md",
+   "supabase/migrations/20261115001322_9373_organizacoes_agencias.sql",
+   "docs/specs/18-spec-voice-calls-wacalls.md",
+   "docs/superpowers/plans/2026-07-21-followup-system.md",
+   "supabase/migrations/20261115151717_9393_modulo_amigo.sql",
+   "experiments/extensoes/state/fixture.sql",
+   "supabase/migrations/20260505140000_0023_ai_agents_module.sql",
+   ".claude/skills/deskcomm-contribuir/references/pre-voo.md",
+   ".agents/skills/deskcomm-contribuir/references/pre-voo.md",
+   "docs/superpowers/plans/2026-07-23-casos-humanos.md",
+   "supabase/migrations/20260726000000_0085_intent_router.sql",
+   "docs/research/painel-admin/03-riscos-e-superficie.md",
+   "docs/superpowers/plans/2026-07-17-webhooks-backend.md",
+   "supabase/migrations/20260926030000_0421_jev_observacoes.sql",
+   "docs/superpowers/plans/2026-09-23-grupos-na-inbox.md",
+   "docs/research/painel-admin/02-o-que-sera-impactado.md",
+   "docs/research/painel-admin/01-censo-da-configuracao.md"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "llm-d/llm-d": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "apache/iggy": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "grafana/mimir": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "kuafuai/andee": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "ministackorg/ministack": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "ministack/core/pgproxy.py",
+   "tests/test_dsql.py"
+  ],
+  "complete": true
+ },
+ "Fractal-Compute-Orchestrations/FractalCore": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "archtechx/tenancy": {
+  "rls": [
+   "CLAUDE.md",
+   "src/Commands/CreateUserWithRLSPolicies.php",
+   "tests/RLS/PolicyTest.php"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "src/Database/TenantDatabaseManagers/PostgreSQLSchemaManager.php",
+   "tests/RLS/PolicyTest.php",
+   "tests/RLS/TableManagerTest.php"
+  ],
+  "complete": true
+ },
+ "OpnForm/OpnForm": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "Smaug6739/Alexandrie": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "nextlevelbuilder/goclaw": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "internal/store/sqlitestore/schema.go",
+   "internal/http/usage_live_test.go"
+  ],
+  "complete": true
+ },
+ "juggleim/im-server": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "CONTRIBUTING.md",
+   "README.md",
+   "README_zh.md"
+  ],
+  "complete": true
+ },
+ "silexlabs/Silex": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
  }
 }
