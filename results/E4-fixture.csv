@@ -1,0 +1,6 @@
+subject,fault_id,layer,target,expected_verdict,detected,evidence
+fixture,F1,DB,doc,BREACH,True,visible=4 foreign=2 write_reach=4
+fixture,F2,DB,note,BREACH,True,visible=2 foreign=1 write_reach=2
+fixture,F3,DB,doc,BREACH,True,visible=4 foreign=2 write_reach=4
+fixture,F4,DB,doc_via_fn,BREACH,True,visible=2 foreign=1 write_reach=2
+fixture,F5,APP,doc,BREACH,False,connection-mechanism fault; measured in E5
