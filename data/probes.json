@@ -1031,5 +1031,87 @@
   "tenant_column": [],
   "schema_per_tenant": [],
   "complete": true
+ },
+ "zhaofengli/attic": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "ParabolInc/parabol": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "open-mercato/open-mercato": {
+  "rls": [
+   "packages/enterprise/src/lib/rls/runtime/policies.ts",
+   "packages/enterprise/README.md",
+   ".ai/specs/enterprise/2026-11-12-row-level-security.md",
+   ".ai/specs/enterprise/2026-11-12-key-rotation-data-verification.md",
+   "packages/enterprise/tests/rls/benchmark.run.ts",
+   "packages/enterprise/tests/rls/run.ts",
+   "packages/enterprise/tests/rls/catalog.run.ts",
+   "packages/enterprise/src/modules/backups/__tests__/engine-postgres.test.ts",
+   "packages/enterprise/src/modules/backups/lib/rotation-verification/__tests__/postgres-dataset.test.ts"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "apps/docs/docs/api/customers.mdx",
+   ".ai/specs/2026-09-18-dictionary-key-namespaces.md",
+   ".ai/specs/2026-05-09-auth-user-display-name-exposure.md",
+   ".ai/specs/2026-08-25-catalog-bulk-create.md",
+   ".ai/specs/2026-07-06-eudr-compliance-module.md",
+   "packages/core/src/modules/eudr/data/validators.ts",
+   "apps/docs/docs/api/feature-toggles.mdx",
+   "packages/core/src/modules/business_rules/data/validators.ts",
+   "packages/core/src/modules/customer_groups/data/validators.ts",
+   ".ai/specs/2026-04-15-wms-phase-2-inbound-putaway.md",
+   ".ai/specs/enterprise/2026-11-06-cli-backup-restore.md",
+   "packages/core/src/modules/staff/data/validators.ts",
+   ".ai/specs/enterprise/2026-10-27-sudo-config-create-section-adoption.md",
+   ".ai/specs/2026-08-01-sales-order-payment-ledger-input-deprecation.md",
+   "packages/core/src/modules/promotions/data/validators.ts",
+   ".ai/specs/implemented/SPEC-046-2026-02-25-customer-detail-pages-v2.md",
+   "packages/core/src/modules/ledger/__integration__/TC-GL-007-posting-integrity.spec.ts",
+   ".ai/specs/implemented/SPEC-020-2026-02-07-related-entity-version-history.md",
+   "apps/docs/docs/framework/api/building-api-modules.mdx",
+   "packages/enterprise/src/modules/backups/lib/engine/postgres.ts",
+   "packages/core/src/modules/sales/__integration__/TC-SALES-EXT-001.spec.ts",
+   "packages/core/src/modules/resources/__integration__/TC-RES-7667-MIGRATION.spec.ts",
+   "packages/core/src/modules/payment_gateways/__integration__/TC-PGWY-024.spec.ts",
+   "packages/core/src/modules/sales_invoices_gl_posting/__integration__/TC-SIGP-001-schema.spec.ts",
+   ".ai/specs/analysis/ANALYSIS-2026-06-11-catalog-compliance-and-commercial-product-fields.md",
+   "packages/core/src/modules/workflows/__integration__/TC-WF-067b-business-key-migration.spec.ts",
+   "packages/core/src/modules/sales/__integration__/TC-SALES-6947-line-partial-update.spec.ts",
+   "packages/core/src/modules/query_index/__integration__/TC-QIDX-8559-coverage-deadlock.spec.ts",
+   "packages/core/src/modules/customers/__integration__/TC-CRM-7325-channel-backfill-migration.spec.ts",
+   "packages/core/src/modules/sales/__integration__/TC-SALES-041-document-create-custom-fields.spec.ts"
+  ],
+  "complete": true
+ },
+ "relaticle/relaticle": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "tests/Feature/Documentation/ApiDocumentationGenerationTest.php"
+  ],
+  "complete": true
+ },
+ "SeekStorm/SeekStorm": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "README.md",
+   "seekstorm_server/src/server.rs"
+  ],
+  "complete": true
+ },
+ "aurae-runtime/aurae": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
  }
 }

@@ -100,6 +100,42 @@ CREATE TABLE loose (
 );
 ALTER TABLE loose ENABLE ROW LEVEL SECURITY;
 CREATE POLICY loose_all ON loose FOR ALL USING (true);
+INSERT INTO loose (tenant_id, marker) VALUES
+    ('t1', 't1-loose-1-4e7c2a88'), ('t2', 't2-loose-1-b9015fd3');
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON doc_via_fn, loose, tenant_member
     TO app_user, app_admin;
+
+-- ---------------------------------------------------------------------------
+-- `strict` reads its identity WITHOUT missing_ok, so an unset identity raises
+-- instead of filtering. That distinguishes "the policy errored" from "nothing
+-- is visible" -- two outcomes that must never be conflated.
+-- ---------------------------------------------------------------------------
+CREATE TABLE strict (
+    id        SERIAL PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    marker    TEXT NOT NULL
+);
+ALTER TABLE strict ENABLE ROW LEVEL SECURITY;
+CREATE POLICY strict_tenant ON strict FOR ALL
+    USING (tenant_id = current_setting('session.tenant'));
+INSERT INTO strict (tenant_id, marker) VALUES
+    ('t1', 't1-strict-1-55ab90cd'), ('t2', 't2-strict-1-d1e4f762');
+
+-- An audit table written by a trigger, so the write probe exercises a trigger
+-- path and the test can prove nothing from it survives the rollback.
+CREATE TABLE fixture_audit (
+    id     SERIAL PRIMARY KEY,
+    at_tbl TEXT NOT NULL,
+    op     TEXT NOT NULL
+);
+CREATE FUNCTION public.fixture_audit_trg() RETURNS TRIGGER AS $$
+BEGIN
+    INSERT INTO fixture_audit (at_tbl, op) VALUES (TG_TABLE_NAME, TG_OP);
+    RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER;
+CREATE TRIGGER doc_audit AFTER UPDATE ON doc
+    FOR EACH ROW EXECUTE FUNCTION public.fixture_audit_trg();
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON strict, fixture_audit TO app_user, app_admin;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_user, app_admin;

@@ -154,6 +154,12 @@ def pg_as(pg_dsn: str):
 
 
 @pytest.fixture
+def pg_factory(pg_as):
+    """The name the probe tasks use for the `pg_as` connection factory."""
+    return pg_as
+
+
+@pytest.fixture
 def pg_as_session(pg_dsn: str):
     """Factory with session-scoped identity: the pooled-connection shape."""
     def make(role: str, context: dict[str, str]):
