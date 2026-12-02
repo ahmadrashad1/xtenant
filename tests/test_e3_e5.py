@@ -1,0 +1,107 @@
+"""Task 12: gates on the structural audit and field-study results."""
+
+import csv
+import pathlib
+import re
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+RESULTS = ROOT / "results"
+E3_SUBJECTS = ("windmill", "crm_a")
+E5_PATH = RESULTS / "E5-field.csv"
+
+#: Classes of string that must never reach a results file or the paper. Written
+#: as patterns, not literals, so no secret is committed in order to ban it.
+BANNED_PATTERNS = {
+    "email": re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", re.I),
+    "aws_arn": re.compile(r"arn:aws[\w-]*:", re.I),
+    "aws_account_id": re.compile(r"\b\d{12}\b"),
+    "access_key": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    "bearer_token": re.compile(r"\bey[A-Za-z0-9_-]{20,}\.", re.I),
+}
+#: Optional extra literals, kept out of git (names of real organisations etc).
+EXTRA = ROOT / ".work" / "banned.txt"
+
+
+def banned_hits(text: str) -> list[str]:
+    hits = [name for name, pattern in BANNED_PATTERNS.items()
+            if pattern.search(text)]
+    if EXTRA.exists():
+        hits += [line.strip() for line in EXTRA.read_text().splitlines()
+                 if line.strip() and line.strip() in text]
+    return hits
+
+
+@pytest.mark.parametrize("subject", E3_SUBJECTS)
+def test_e3_results_exist_for_every_live_subject(subject):
+    assert (RESULTS / f"E3-{subject}.csv").exists()
+
+
+@pytest.mark.parametrize("subject", E3_SUBJECTS)
+def test_e3_rows_are_complete(subject):
+    rows = list(csv.DictReader((RESULTS / f"E3-{subject}.csv").open()))
+    assert rows
+    for row in rows:
+        assert row["table"]
+        assert row["rls"] in ("True", "False")
+        assert row["forced"] in ("True", "False")
+        assert row["policies"].isdigit() and row["tenant_bound"].isdigit()
+
+
+@pytest.mark.parametrize("subject", E3_SUBJECTS)
+def test_tenant_bound_never_exceeds_policy_count(subject):
+    for row in csv.DictReader((RESULTS / f"E3-{subject}.csv").open()):
+        assert int(row["tenant_bound"]) <= int(row["policies"])
+
+
+def test_windmill_tenant_axis_is_absent_from_the_database():
+    """The central finding, asserted against the live catalogue."""
+    rows = list(csv.DictReader((RESULTS / "E3-windmill.csv").open()))
+    bound = sum(int(r["tenant_bound"]) for r in rows)
+    policies = sum(int(r["policies"]) for r in rows)
+    assert policies > 300
+    assert bound / policies < 0.02
+
+
+def test_crm_a_tenant_axis_is_present_via_functions():
+    """And the contrast: the same measurement on a system that does bind it."""
+    rows = list(csv.DictReader((RESULTS / "E3-crm_a.csv").open()))
+    bound = sum(int(r["tenant_bound"]) for r in rows)
+    policies = sum(int(r["policies"]) for r in rows)
+    assert bound / policies > 0.5
+
+
+@pytest.mark.parametrize("subject", E3_SUBJECTS)
+def test_force_rls_is_absent_in_both_subjects(subject):
+    rows = list(csv.DictReader((RESULTS / f"E3-{subject}.csv").open()))
+    assert all(r["forced"] == "False" for r in rows)
+
+
+@pytest.mark.parametrize("subject", E3_SUBJECTS)
+def test_no_banned_identifier_in_results(subject):
+    text = (RESULTS / f"E3-{subject}.csv").read_text()
+    assert banned_hits(text) == []
+
+
+def test_banned_hits_detects_a_planted_email():
+    assert "email" in banned_hits("contact someone@example.com for details")
+
+
+def test_banned_hits_detects_an_account_id():
+    assert "aws_account_id" in banned_hits("account 123456789012 owns it")
+
+
+@pytest.mark.skipif(not E5_PATH.exists(),
+                    reason="E5 needs a running subject; see DISCLOSURE.md")
+def test_every_e5_verdict_has_reproducible_evidence():
+    for row in csv.DictReader(E5_PATH.open()):
+        assert (ROOT / row["evidence_ref"]).exists()
+
+
+@pytest.mark.skipif(not E5_PATH.exists(), reason="E5 has not been run")
+def test_no_third_party_breach_published_before_disclosure():
+    disclosure = (ROOT / "DISCLOSURE.md").read_text()
+    for row in csv.DictReader(E5_PATH.open()):
+        if row["verdict"] == "BREACH" and row["subject"] not in ("crm_a", "crm_b"):
+            assert row["subject"] in disclosure and row["resource"] in disclosure
