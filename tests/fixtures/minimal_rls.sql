@@ -64,3 +64,42 @@ INSERT INTO note (tenant_id, marker) VALUES
 INSERT INTO log (tenant_id, marker) VALUES
     ('t1', 't1-log-1-aa19c7e4'),
     ('t2', 't2-log-1-fe3b2290');
+
+-- ---------------------------------------------------------------------------
+-- The Subject A shape: the tenant predicate lives inside a SECURITY DEFINER
+-- function, so a scan of policy text alone cannot see it.
+-- ---------------------------------------------------------------------------
+CREATE TABLE tenant_member (
+    tenant_id TEXT NOT NULL,
+    member    TEXT NOT NULL
+);
+INSERT INTO tenant_member VALUES ('t1', 'alice'), ('t2', 'bob');
+
+CREATE FUNCTION public.is_tenant_member(p_tenant TEXT) RETURNS BOOLEAN AS $$
+    SELECT EXISTS (
+        SELECT 1 FROM tenant_member
+        WHERE tenant_member.tenant_id = p_tenant
+          AND tenant_member.member = current_setting('session.user', true)
+    );
+$$ LANGUAGE SQL STABLE SECURITY DEFINER;
+
+CREATE TABLE doc_via_fn (
+    id        SERIAL PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    marker    TEXT NOT NULL
+);
+ALTER TABLE doc_via_fn ENABLE ROW LEVEL SECURITY;
+CREATE POLICY doc_via_fn_tenant ON doc_via_fn FOR ALL
+    USING (public.is_tenant_member(tenant_id));
+
+-- A tenant column, RLS enabled, and a policy that ignores the tenant entirely.
+CREATE TABLE loose (
+    id        SERIAL PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    marker    TEXT NOT NULL
+);
+ALTER TABLE loose ENABLE ROW LEVEL SECURITY;
+CREATE POLICY loose_all ON loose FOR ALL USING (true);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON doc_via_fn, loose, tenant_member
+    TO app_user, app_admin;

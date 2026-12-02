@@ -29,6 +29,8 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 COMPOSE = ROOT / "repro" / "docker-compose.yml"
 FIXTURE_SQL = ROOT / "tests" / "fixtures" / "minimal_rls.sql"
+NO_RLS_SQL = ROOT / "tests" / "fixtures" / "no_rls.sql"
+NO_RLS_DB = f"xtenant_norls_{os.getpid()}"
 ADMIN_DSN = os.environ.get(
     "XTENANT_TEST_DSN",
     "postgresql://postgres:xtenant@127.0.0.1:55432/postgres",
@@ -72,21 +74,43 @@ def pg_server() -> str:
     pytest.skip("no container runtime could start the test Postgres")
 
 
+@contextlib.contextmanager
+def _throwaway_db(server: str, name: str, sql: pathlib.Path):
+    """Create `name`, apply `sql`, yield its DSN, then drop it."""
+    with psycopg.connect(server, autocommit=True) as c:
+        c.execute(f'DROP DATABASE IF EXISTS "{name}"')
+        c.execute(f'CREATE DATABASE "{name}"')
+    dsn = server.rsplit("/", 1)[0] + "/" + name
+    try:
+        with psycopg.connect(dsn, autocommit=True) as c:
+            c.execute(sql.read_text())
+        yield dsn
+    finally:
+        with psycopg.connect(server, autocommit=True) as c:
+            c.execute(
+                "select pg_terminate_backend(pid) from pg_stat_activity "
+                "where datname = %s", (name,))
+            c.execute(f'DROP DATABASE IF EXISTS "{name}"')
+
+
 @pytest.fixture(scope="session")
 def pg_dsn(pg_server: str) -> str:
     """DSN of a fresh database carrying the known RLS shapes."""
-    with psycopg.connect(pg_server, autocommit=True) as c:
-        c.execute(f'DROP DATABASE IF EXISTS "{TEST_DB}"')
-        c.execute(f'CREATE DATABASE "{TEST_DB}"')
-    dsn = pg_server.rsplit("/", 1)[0] + "/" + TEST_DB
-    with psycopg.connect(dsn, autocommit=True) as c:
-        c.execute(FIXTURE_SQL.read_text())
-    yield dsn
-    with psycopg.connect(pg_server, autocommit=True) as c:
-        c.execute(
-            "select pg_terminate_backend(pid) from pg_stat_activity "
-            "where datname = %s", (TEST_DB,))
-        c.execute(f'DROP DATABASE IF EXISTS "{TEST_DB}"')
+    with _throwaway_db(pg_server, TEST_DB, FIXTURE_SQL) as dsn:
+        yield dsn
+
+
+@pytest.fixture(scope="session")
+def pg_no_rls_dsn(pg_server: str) -> str:
+    """DSN of a Group C subject: tenant columns, no database enforcement."""
+    with _throwaway_db(pg_server, NO_RLS_DB, NO_RLS_SQL) as dsn:
+        yield dsn
+
+
+@pytest.fixture
+def pg_no_rls(pg_no_rls_dsn: str):
+    with psycopg.connect(pg_no_rls_dsn) as conn:
+        yield conn
 
 
 @pytest.fixture
