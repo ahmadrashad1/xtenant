@@ -6,19 +6,26 @@ things that are genuinely not done.
 
 | gate | required | current | enforced by |
 | --- | --- | --- | --- |
-| References, all with a DOI | 30 | **5** | `tests/test_paper_gates.py` |
+| References, all with a DOI | 30 | **32, all registry-verified** | `tests/test_paper_gates.py` |
 | E1 — reproduce BACScan | 4 figures within 2 points or explained | **not run** | `tests/test_e1_reproduction.py` (skips) |
 | E5 — field study | every verdict with reproducible evidence | **not run** | `tests/test_e3_e5.py` (skips) |
 | Baselines for E4 | BACScan and Burp scored on the labelled set | **not run** | `results/BASELINES.md` |
 | Page count | 8–11 | **scaffold only** | `tests/test_paper_gates.py` |
 
-## Why the bibliography stands at five
+## How the bibliography was built
 
-Only DOIs verified from the source during this work are in `paper/refs.bib`. A
-plausible-looking DOI is worse than a missing one: it survives review and
-breaks later, and a reviewer who checks one and finds it wrong discounts the
-whole bibliography. The remaining 25 come from a literature pass, each DOI
-resolved before it is written down.
+`paper/refs.bib` is **generated** by `tools/build_bib.py` from DOI registry
+records, so no entry can disagree with the work it cites, and
+`tools/verify_dois.py` checks every entry's registered title offline against a
+committed cache. The curated DOI list lives in `build_bib.py`, grouped by the
+section that cites it, because a bibliography padded with whatever a search
+returned is worse than a short one.
+
+The verifier earned its keep immediately: asked for "Static Detection of
+Access Control Vulnerabilities in **Web** Applications" the registry offered a
+paper about **Vue** applications -- one word different, 0.97 character
+similarity, an unrelated work. Title comparison is now by words, not by
+character similarity, and that reference was dropped.
 
 ## What is finished
 

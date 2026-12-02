@@ -1,10 +1,37 @@
 {
+ "10.1007/978-3-642-14215-4_7": {
+  "authors": [
+   "Doup\u00e9, Adam",
+   "Cova, Marco",
+   "Vigna, Giovanni"
+  ],
+  "container": "Lecture Notes in Computer Science",
+  "doi": "10.1007/978-3-642-14215-4_7",
+  "page": "111-131",
+  "publisher": "Springer Berlin Heidelberg",
+  "title": "Why Johnny Can\u2019t Pentest: An Analysis of Black-Box Web Vulnerability Scanners",
+  "type": "book-chapter",
+  "year": 2010
+ },
  "10.1007/978-981-92-3423-3_50": {
   "container": "Lecture Notes in Computer Science",
   "doi": "10.1007/978-981-92-3423-3_50",
   "title": "BACHunter: An Automated Fuzzing Framework for Discovering Broken Access Control Vulnerabilities in Java Web Applications",
   "type": "book-chapter",
   "year": 2026
+ },
+ "10.1007/s11227-020-03213-1": {
+  "authors": [
+   "Tabrizchi, Hamed",
+   "Kuchaki Rafsanjani, Marjan"
+  ],
+  "container": "The Journal of Supercomputing",
+  "doi": "10.1007/s11227-020-03213-1",
+  "page": "9493-9532",
+  "publisher": "Springer Science and Business Media LLC",
+  "title": "A survey on security challenges in cloud computing: issues, threats, and solutions",
+  "type": "journal-article",
+  "year": 2020
  },
  "10.1007/s42979-022-01271-1": {
   "container": "SN Computer Science",
@@ -13,6 +40,255 @@
   "type": "journal-article",
   "year": 2022
  },
+ "10.1016/b978-012088469-8.50013-9": {
+  "authors": [
+   "LeFevre, Kristen",
+   "Agrawal, Rakesh",
+   "Ercegovac, Vuk",
+   "Ramakrishnan, Raghu",
+   "Xu, Yirong",
+   "DeWitt, David"
+  ],
+  "container": "Proceedings 2004 VLDB Conference",
+  "doi": "10.1016/b978-012088469-8.50013-9",
+  "page": "108-119",
+  "publisher": "Elsevier",
+  "title": "Limiting Disclosure in Hippocratic Databases",
+  "type": "book-chapter",
+  "year": 2004
+ },
+ "10.1109/csf.2017.30": {
+  "authors": [
+   "Guarnieri, Marco",
+   "Marinovic, Srdjan",
+   "Basin, David"
+  ],
+  "container": "2017 IEEE 30th Computer Security Foundations Symposium (CSF)",
+  "doi": "10.1109/csf.2017.30",
+  "page": "343-359",
+  "publisher": "IEEE",
+  "title": "Securing Databases from Probabilistic Inference",
+  "type": "proceedings-article",
+  "year": 2017
+ },
+ "10.1109/icse.2019.00083": {
+  "authors": [
+   "Atlidakis, Vaggelis",
+   "Godefroid, Patrice",
+   "Polishchuk, Marina"
+  ],
+  "container": "2019 IEEE/ACM 41st International Conference on Software Engineering (ICSE)",
+  "doi": "10.1109/icse.2019.00083",
+  "page": "748-758",
+  "publisher": "IEEE",
+  "title": "RESTler: Stateful REST API Fuzzing",
+  "type": "proceedings-article",
+  "year": 2019
+ },
+ "10.1109/sp.2010.27": {
+  "authors": [
+   "Bau, Jason",
+   "Bursztein, Elie",
+   "Gupta, Divij",
+   "Mitchell, John"
+  ],
+  "container": "2010 IEEE Symposium on Security and Privacy",
+  "doi": "10.1109/sp.2010.27",
+  "page": "332-345",
+  "publisher": "IEEE",
+  "title": "State of the Art: Automated Black-Box Web Application Vulnerability Testing",
+  "type": "proceedings-article",
+  "year": 2010
+ },
+ "10.1109/sp40001.2021.00022": {
+  "authors": [
+   "Eriksson, Benjamin",
+   "Pellegrino, Giancarlo",
+   "Sabelfeld, Andrei"
+  ],
+  "container": "2021 IEEE Symposium on Security and Privacy (SP)",
+  "doi": "10.1109/sp40001.2021.00022",
+  "page": "1125-1142",
+  "publisher": "IEEE",
+  "title": "Black Widow: Blackbox Data-driven Web Scanning",
+  "type": "proceedings-article",
+  "year": 2021
+ },
+ "10.1109/tdsc.2004.2": {
+  "authors": [
+   "Avizienis, A.",
+   "Laprie, J.-C.",
+   "Randell, B.",
+   "Landwehr, C."
+  ],
+  "container": "IEEE Transactions on Dependable and Secure Computing",
+  "doi": "10.1109/tdsc.2004.2",
+  "page": "11-33",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "title": "Basic concepts and taxonomy of dependable and secure computing",
+  "type": "journal-article",
+  "year": 2004
+ },
+ "10.1145/1007568.1007631": {
+  "authors": [
+   "Rizvi, Shariq",
+   "Mendelzon, Alberto",
+   "Sudarshan, S.",
+   "Roy, Prasan"
+  ],
+  "container": "Proceedings of the 2004 ACM SIGMOD international conference on Management of data",
+  "doi": "10.1145/1007568.1007631",
+  "page": "551-562",
+  "publisher": "ACM",
+  "title": "Extending query rewriting techniques for fine-grained access control",
+  "type": "proceedings-article",
+  "year": 2004
+ },
+ "10.1145/1376616.1376736": {
+  "authors": [
+   "Aulbach, Stefan",
+   "Grust, Torsten",
+   "Jacobs, Dean",
+   "Kemper, Alfons",
+   "Rittinger, Jan"
+  ],
+  "container": "Proceedings of the 2008 ACM SIGMOD international conference on Management of data",
+  "doi": "10.1145/1376616.1376736",
+  "page": "1195-1206",
+  "publisher": "ACM",
+  "title": "Multi-tenant databases for software as a service",
+  "type": "proceedings-article",
+  "year": 2008
+ },
+ "10.1145/1390630.1390661": {
+  "authors": [
+   "Wassermann, Gary",
+   "Yu, Dachuan",
+   "Chander, Ajay",
+   "Dhurjati, Dinakar",
+   "Inamura, Hiroshi",
+   "Su, Zhendong"
+  ],
+  "container": "Proceedings of the 2008 international symposium on Software testing and analysis",
+  "doi": "10.1145/1390630.1390661",
+  "page": "249-260",
+  "publisher": "ACM",
+  "title": "Dynamic test input generation for web applications",
+  "type": "proceedings-article",
+  "year": 2008
+ },
+ "10.1145/1653662.1653687": {
+  "authors": [
+   "Ristenpart, Thomas",
+   "Tromer, Eran",
+   "Shacham, Hovav",
+   "Savage, Stefan"
+  ],
+  "container": "Proceedings of the 16th ACM conference on Computer and communications security",
+  "doi": "10.1145/1653662.1653687",
+  "page": "199-212",
+  "publisher": "ACM",
+  "title": "Hey, you, get off of my cloud",
+  "type": "proceedings-article",
+  "year": 2009
+ },
+ "10.1145/1862372.1862393": {
+  "authors": [
+   "Bezemer, Cor-Paul",
+   "Zaidman, Andy"
+  ],
+  "container": "Proceedings of the Joint ERCIM Workshop on Software Evolution (EVOL) and International Workshop on Principles of Software Evolution (IWPSE)",
+  "doi": "10.1145/1862372.1862393",
+  "page": "88-92",
+  "publisher": "ACM",
+  "title": "Multi-tenant SaaS applications",
+  "type": "proceedings-article",
+  "year": 2010
+ },
+ "10.1145/2076021.2048146": {
+  "authors": [
+   "Son, Sooel",
+   "McKinley, Kathryn S.",
+   "Shmatikov, Vitaly"
+  ],
+  "container": "ACM SIGPLAN Notices",
+  "doi": "10.1145/2076021.2048146",
+  "page": "1069-1084",
+  "publisher": "Association for Computing Machinery (ACM)",
+  "title": "RoleCast",
+  "type": "journal-article",
+  "year": 2011
+ },
+ "10.1145/2133601.2133613": {
+  "authors": [
+   "Bauer, Lujo",
+   "Liang, Yuan",
+   "Reiter, Michael K.",
+   "Spensky, Chad"
+  ],
+  "container": "Proceedings of the second ACM conference on Data and Application Security and Privacy",
+  "doi": "10.1145/2133601.2133613",
+  "page": "95-104",
+  "publisher": "ACM",
+  "title": "Discovering access-control misconfigurations",
+  "type": "proceedings-article",
+  "year": 2012
+ },
+ "10.1145/2601248.2601268": {
+  "authors": [
+   "Wohlin, Claes"
+  ],
+  "container": "Proceedings of the 18th International Conference on Evaluation and Assessment in Software Engineering",
+  "doi": "10.1145/2601248.2601268",
+  "page": "1-10",
+  "publisher": "ACM",
+  "title": "Guidelines for snowballing in systematic literature studies and a replication in software engineering",
+  "type": "proceedings-article",
+  "year": 2014
+ },
+ "10.1145/2660267.2660356": {
+  "authors": [
+   "Zhang, Yinqian",
+   "Juels, Ari",
+   "Reiter, Michael K.",
+   "Ristenpart, Thomas"
+  ],
+  "container": "Proceedings of the 2014 ACM SIGSAC Conference on Computer and Communications Security",
+  "doi": "10.1145/2660267.2660356",
+  "page": "990-1003",
+  "publisher": "ACM",
+  "title": "Cross-Tenant Side-Channel Attacks in PaaS Clouds",
+  "type": "proceedings-article",
+  "year": 2014
+ },
+ "10.1145/2976749.2978380": {
+  "authors": [
+   "Alhuzali, Abeer",
+   "Eshete, Birhanu",
+   "Gjomemo, Rigel",
+   "Venkatakrishnan, V.N."
+  ],
+  "container": "Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security",
+  "doi": "10.1145/2976749.2978380",
+  "page": "641-652",
+  "publisher": "ACM",
+  "title": "Chainsaw",
+  "type": "proceedings-article",
+  "year": 2016
+ },
+ "10.1145/3133956.3134072": {
+  "authors": [
+   "Li, Frank",
+   "Paxson, Vern"
+  ],
+  "container": "Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security",
+  "doi": "10.1145/3133956.3134072",
+  "page": "2201-2215",
+  "publisher": "ACM",
+  "title": "A Large-Scale Empirical Study of Security Patches",
+  "type": "proceedings-article",
+  "year": 2017
+ },
  "10.1145/3133956.3134089": {
   "container": "Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security",
   "doi": "10.1145/3133956.3134089",
@@ -20,12 +296,130 @@
   "type": "proceedings-article",
   "year": 2017
  },
+ "10.1145/3317550.3321425": {
+  "authors": [
+   "Marzoev, Alana",
+   "Ara\u00fajo, Lara Timb\u00f3",
+   "Schwarzkopf, Malte",
+   "Yagati, Samyukta",
+   "Kohler, Eddie",
+   "Morris, Robert",
+   "Kaashoek, M. Frans",
+   "Madden, Sam"
+  ],
+  "container": "Proceedings of the Workshop on Hot Topics in Operating Systems",
+  "doi": "10.1145/3317550.3321425",
+  "page": "88-95",
+  "publisher": "ACM",
+  "title": "Towards Multiverse Databases",
+  "type": "proceedings-article",
+  "year": 2019
+ },
+ "10.1145/3363824": {
+  "authors": [
+   "Godefroid, Patrice"
+  ],
+  "container": "Communications of the ACM",
+  "doi": "10.1145/3363824",
+  "page": "70-76",
+  "publisher": "Association for Computing Machinery (ACM)",
+  "title": "Fuzzing",
+  "type": "journal-article",
+  "year": 2020
+ },
+ "10.1145/3533767.3534401": {
+  "authors": [
+   "Kim, Myeongsoo",
+   "Xin, Qi",
+   "Sinha, Saurabh",
+   "Orso, Alessandro"
+  ],
+  "container": "Proceedings of the 31st ACM SIGSOFT International Symposium on Software Testing and Analysis",
+  "doi": "10.1145/3533767.3534401",
+  "page": "289-301",
+  "publisher": "ACM",
+  "title": "Automated test generation for REST APIs: no time to rest yet",
+  "type": "proceedings-article",
+  "year": 2022
+ },
  "10.1145/3719027.3744825": {
   "container": "Proceedings of the 2025 ACM SIGSAC Conference on Computer and Communications Security",
   "doi": "10.1145/3719027.3744825",
   "title": "BACScan: Automatic Black-Box Detection of Broken-Access-Control Vulnerabilities in Web Applications",
   "type": "proceedings-article",
   "year": 2025
+ },
+ "10.1145/501978.501980": {
+  "authors": [
+   "Ferraiolo, David F.",
+   "Sandhu, Ravi",
+   "Gavrila, Serban",
+   "Kuhn, D. Richard",
+   "Chandramouli, Ramaswamy"
+  ],
+  "container": "ACM Transactions on Information and System Security",
+  "doi": "10.1145/501978.501980",
+  "page": "224-274",
+  "publisher": "Association for Computing Machinery (ACM)",
+  "title": "Proposed NIST standard for role-based access control",
+  "type": "journal-article",
+  "year": 2001
+ },
+ "10.1186/s13677-018-0121-8": {
+  "authors": [
+   "Ochei, Laud Charles",
+   "Bass, Julian M.",
+   "Petrovski, Andrei"
+  ],
+  "container": "Journal of Cloud Computing",
+  "doi": "10.1186/s13677-018-0121-8",
+  "page": "",
+  "publisher": "Springer Science and Business Media LLC",
+  "title": "Degrees of tenant isolation for cloud-hosted software services: a cross-case analysis",
+  "type": "journal-article",
+  "year": 2018
+ },
+ "10.14722/ndss.2014.23021": {
+  "authors": [
+   "Pellegrino, Giancarlo",
+   "Balzarotti, Davide"
+  ],
+  "container": "Proceedings 2014 Network and Distributed System Security Symposium",
+  "doi": "10.14722/ndss.2014.23021",
+  "page": "",
+  "publisher": "Internet Society",
+  "title": "Toward Black-Box Detection of Logic Flaws in Web Applications",
+  "type": "proceedings-article",
+  "year": 2014
+ },
+ "10.14722/ndss.2014.23351": {
+  "authors": [
+   "Sun, Fangqi",
+   "Xu, Liang",
+   "Su, Zhendong"
+  ],
+  "container": "Proceedings 2014 Network and Distributed System Security Symposium",
+  "doi": "10.14722/ndss.2014.23351",
+  "page": "",
+  "publisher": "Internet Society",
+  "title": "Detecting Logic Vulnerabilities in E-commerce Applications",
+  "type": "proceedings-article",
+  "year": 2014
+ },
+ "10.22152/programming-journal.org/2020/4/3": {
+  "authors": [
+   "Zigmond, Ezra",
+   "Chong, Stephen",
+   "Dimoulas, Christos",
+   "Moore, Scott"
+  ],
+  "container": "The Art, Science, and Engineering of Programming",
+  "doi": "10.22152/programming-journal.org/2020/4/3",
+  "page": "",
+  "publisher": "Aspect-Oriented Software Association (AOSA)",
+  "title": "Fine-Grained, Language-Based Access Control for Database-Backed Applications",
+  "type": "journal-article",
+  "year": 2019
  },
  "10.5220/0010300102040216": {
   "container": "Proceedings of the 7th International Conference on Information Systems Security and Privacy",

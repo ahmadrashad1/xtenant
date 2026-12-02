@@ -111,3 +111,47 @@ def test_title_matches_rejects_a_short_registry_title_that_is_unrelated():
 def test_title_matches_rejects_a_too_short_prefix():
     """A prefix of fewer than six characters is not evidence of anything."""
     assert not title_matches("auth", "AuthScope: Towards Automatic Discovery")
+
+
+def test_best_match_picks_the_candidate_whose_title_matches():
+    from tools.verify_dois import best_match
+    candidates = [
+        {"doi": "10.1/wrong", "title": "A Survey of Robocalls"},
+        {"doi": "10.1/right", "title": "AuthScope: Towards Automatic Discovery"},
+    ]
+    assert best_match("AuthScope: Towards Automatic Discovery",
+                      candidates)["doi"] == "10.1/right"
+
+
+def test_best_match_returns_none_when_nothing_matches():
+    from tools.verify_dois import best_match
+    assert best_match("AuthScope", [{"doi": "10.1/x", "title": "Robocalls"}]) is None
+
+
+def test_title_matches_rejects_a_one_word_difference_in_a_long_title():
+    """Found in practice: the registry offered a paper about *Vue*
+    applications for a cited title about *Web* applications. Character
+    similarity was 0.97; the works are unrelated."""
+    assert not title_matches(
+        "Static Detection of Access Control Vulnerabilities in Vue Applications",
+        "Static Detection of Access Control Vulnerabilities in Web Applications")
+
+
+def test_title_matches_still_accepts_pure_punctuation_differences():
+    assert title_matches("Broken-Access-Control Detection",
+                         "Broken Access Control Detection")
+
+
+def test_record_carries_authors_for_bibtex_generation():
+    from tools.verify_dois import _record_from
+    record = _record_from({
+        "DOI": "10.1/x", "title": ["T"], "container-title": ["C"],
+        "issued": {"date-parts": [[2020]]}, "type": "proceedings-article",
+        "author": [{"given": "Ada", "family": "Lovelace"},
+                   {"given": "Alan M.", "family": "Turing"}]})
+    assert record["authors"] == ["Lovelace, Ada", "Turing, Alan M."]
+
+
+def test_record_tolerates_a_work_with_no_authors():
+    from tools.verify_dois import _record_from
+    assert _record_from({"DOI": "10.1/x", "title": ["T"]})["authors"] == []

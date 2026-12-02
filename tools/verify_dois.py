@@ -16,7 +16,6 @@ leave this machine.
 from __future__ import annotations
 
 import argparse
-import difflib
 import json
 import pathlib
 import re
@@ -27,8 +26,6 @@ REGISTRY = "https://api.crossref.org/works/"
 #: A generic client name: the registry asks automated clients to identify
 #: themselves, and this project's own details are not theirs to have.
 USER_AGENT = "xtenant-doi-verifier/1.0"
-#: Below this similarity the registered title is treated as a different work.
-TITLE_FLOOR = 0.9
 #: Shortest registry title that may be accepted as a prefix of the cited one.
 PREFIX_FLOOR = 6
 
@@ -43,32 +40,70 @@ class Problem:
     reason: str
 
 
-def _normalise(title: str) -> str:
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", title.lower()).split())
+def _words(title: str) -> list[str]:
+    """Case-folded alphanumeric words, which is what a title comparison is."""
+    return re.sub(r"[^a-z0-9]+", " ", title.lower()).split()
 
 
 def title_matches(registered: str, cited: str) -> bool:
     """True if the two titles name the same work.
 
-    Compared on case-folded alphanumerics, so punctuation and hyphenation
-    differences between a registry record and a BibTeX entry do not register as
-    a mismatch -- `Broken-Access-Control` and `Broken Access Control` are the
-    same paper.
+    Compared as word lists over case-folded alphanumerics, so punctuation and
+    hyphenation differences between a registry record and a BibTeX entry do not
+    register as a mismatch -- `Broken-Access-Control` and `Broken Access
+    Control` are the same paper.
+
+    Comparison is by words, not by character similarity, because character
+    similarity is dangerously permissive on long titles. Asked for "Static
+    Detection of Access Control Vulnerabilities in Web Applications", the
+    registry offered a paper on *Vue* applications: one word different out of
+    ten, 0.97 character similarity, and an entirely different work. One
+    differing content word is therefore enough to reject.
+
+    The one exception is an abbreviated registry record -- ACM holds the single
+    word "AUTHSCOPE" for a paper with a much longer title. A registered title
+    whose words are a leading run of the cited title's words names the same
+    work, provided it is long enough to mean anything.
     """
-    left, right = _normalise(registered), _normalise(cited)
+    left, right = _words(registered), _words(cited)
     if not left or not right:
         return False
     if left == right:
         return True
-    # Some registry records hold only a short form of the title -- ACM's entry
-    # for AuthScope is the single word "AUTHSCOPE". A registered title that is
-    # a prefix of the cited one names the same work, provided it is long enough
-    # to mean something; six characters is the floor, so a bare "auth" does not
-    # match everything beginning with it.
     shorter, longer = sorted((left, right), key=len)
-    if len(shorter) >= PREFIX_FLOOR and longer.startswith(shorter):
+    if (len("".join(shorter)) >= PREFIX_FLOOR
+            and longer[:len(shorter)] == shorter):
         return True
-    return difflib.SequenceMatcher(None, left, right).ratio() >= TITLE_FLOOR
+    return False
+
+
+def _record_from(message: dict) -> dict:
+    """The fields a BibTeX entry needs, taken from a registry record.
+
+    Generating entries from the registry rather than typing them is what makes
+    the verifier more than a formality: the entry cannot disagree with the
+    record it was built from.
+    """
+    titles = message.get("title") or []
+    containers = message.get("container-title") or []
+    issued = (message.get("issued") or {}).get("date-parts") or [[None]]
+    authors = []
+    for person in message.get("author") or []:
+        family, given = person.get("family"), person.get("given")
+        if family and given:
+            authors.append(f"{family}, {given}")
+        elif family:
+            authors.append(family)
+    return {
+        "doi": message.get("DOI", ""),
+        "title": titles[0] if titles else "",
+        "container": containers[0] if containers else "",
+        "year": issued[0][0],
+        "type": message.get("type", ""),
+        "authors": authors,
+        "page": message.get("page", ""),
+        "publisher": message.get("publisher", ""),
+    }
 
 
 def _fetch(doi: str) -> dict | None:
@@ -81,17 +116,43 @@ def _fetch(doi: str) -> dict | None:
     if response.status_code == 404:
         return None
     response.raise_for_status()
-    message = response.json()["message"]
-    titles = message.get("title") or []
-    containers = message.get("container-title") or []
-    issued = (message.get("issued") or {}).get("date-parts") or [[None]]
-    return {
-        "doi": message.get("DOI", doi),
-        "title": titles[0] if titles else "",
-        "container": containers[0] if containers else "",
-        "year": issued[0][0],
-        "type": message.get("type", ""),
-    }
+    return _record_from(response.json()["message"])
+
+
+def search(title: str, rows: int = 5) -> list[dict]:
+    """Ask the registry for works whose bibliographic record matches `title`.
+
+    Used to find a DOI rather than to guess one: the candidate it returns is
+    then checked by `best_match`, so a reference enters the bibliography only
+    when the registry itself supplied both its DOI and its title.
+    """
+    import httpx  # noqa: PLC0415
+
+    response = httpx.get(
+        "https://api.crossref.org/works", timeout=30.0,
+        headers={"User-Agent": USER_AGENT},
+        params={"query.bibliographic": title, "rows": rows,
+                "select": "DOI,title,container-title,issued,type"})
+    response.raise_for_status()
+    out = []
+    for item in response.json()["message"]["items"]:
+        titles = item.get("title") or []
+        containers = item.get("container-title") or []
+        issued = (item.get("issued") or {}).get("date-parts") or [[None]]
+        out.append({"doi": item.get("DOI", ""),
+                    "title": titles[0] if titles else "",
+                    "container": containers[0] if containers else "",
+                    "year": issued[0][0],
+                    "type": item.get("type", "")})
+    return out
+
+
+def best_match(title: str, candidates: list[dict]) -> dict | None:
+    """The candidate whose registered title names the work `title` does."""
+    for candidate in candidates:
+        if title_matches(candidate.get("title", ""), title):
+            return candidate
+    return None
 
 
 def resolve(doi: str, cache: dict) -> dict | None:
