@@ -124,3 +124,9 @@ check your internet connection or h)
 [122/124]   probing getpaykit/paykit
 [123/124]   probing kittors/CliRelay
 [124/124]   probing superkoda/superkoda
+
+done
+    8  A: database-enforced (RLS)
+   19  B: schema-per-tenant (needs manual confirmation)
+    5  C: application-only (RLS hits were incidental)
+   92  D: no tenant boundary found - not multi-tenant

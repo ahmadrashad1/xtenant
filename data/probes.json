@@ -1306,5 +1306,11 @@
    "internal/contentmoderation/privacymask_records_test.go"
   ],
   "complete": true
+ },
+ "superkoda/superkoda": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
  }
 }
