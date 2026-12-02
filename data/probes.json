@@ -663,5 +663,58 @@
   "tenant_column": [],
   "schema_per_tenant": [],
   "complete": true
+ },
+ "vercel/platforms": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "CopilotKit/openfuse": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "agentscope-ai/agentscope-java": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "docs/v2/en/integration/distributed/mysql.md",
+   "docs/v2/en/integration/skill/postgresql-repository.md",
+   "docs/dev/en/integration/skill/postgresql-repository.md",
+   "docs/v2/zh/integration/skill/postgresql-repository.md",
+   "docs/dev/zh/integration/skill/postgresql-repository.md",
+   "agentscope-core/src/main/java/io/agentscope/core/tool/ToolValidator.java",
+   "agentscope-extensions/agentscope-extensions-postgresql/src/main/java/io/agentscope/extensions/postgresql/store/PostgresBaseStore.java",
+   "agentscope-extensions/agentscope-extensions-postgresql/src/main/java/io/agentscope/extensions/postgresql/state/PostgresAgentStateStore.java",
+   "agentscope-extensions/agentscope-extensions-rag/agentscope-extensions-rag-simple/src/main/java/io/agentscope/core/rag/store/MilvusStore.java",
+   "agentscope-extensions/agentscope-extensions-rag/agentscope-extensions-rag-simple/src/main/java/io/agentscope/core/rag/store/PgVectorStore.java",
+   "agentscope-extensions/agentscope-extensions-skills/agentscope-extensions-skill-postgresql-repository/src/main/java/io/agentscope/core/skill/repository/postgresql/PostgresSkillRepository.java",
+   "agentscope-core/src/test/java/io/agentscope/core/tool/McpClientManagerTest.java",
+   "agentscope-extensions/agentscope-extensions-durable-jdbc/src/test/java/io/agentscope/extensions/durable/jdbc/DurableBackendTest.java",
+   "agentscope-durable/durable-worker/src/test/java/io/agentscope/durable/worker/QueuedExecutorTest.java",
+   "agentscope-extensions/agentscope-extensions-durable-jdbc/src/test/java/io/agentscope/extensions/durable/jdbc/DurableUserApiTest.java",
+   "agentscope-extensions/agentscope-extensions-durable-jdbc/src/test/java/io/agentscope/extensions/durable/jdbc/BackendAssemblyTest.java",
+   "agentscope-extensions/agentscope-extensions-durable-jdbc/src/test/java/io/agentscope/extensions/durable/jdbc/ScopedWorkStoreTest.java",
+   "agentscope-extensions/agentscope-extensions-postgresql/src/test/java/io/agentscope/extensions/postgresql/store/PostgresBaseStoreTest.java",
+   "agentscope-extensions/agentscope-extensions-durable-http/src/test/java/io/agentscope/extensions/durable/http/DurableHttpRecoveryTest.java",
+   "agentscope-extensions/agentscope-extensions-durable-rocketmq/src/test/java/io/agentscope/extensions/durable/rocketmq/RocketMqExecutionTest.java",
+   "agentscope-core/src/test/java/io/agentscope/core/tool/SchemaOnlyToolTest.java",
+   "agentscope-extensions/agentscope-extensions-skills/agentscope-extensions-skill-postgresql-repository/src/test/java/io/agentscope/core/skill/repository/postgresql/PostgresSkillRepositoryTest.java"
+  ],
+  "complete": true
+ },
+ "builderz-labs/mission-control": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "i18next/next-i18next": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
  }
 }
