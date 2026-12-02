@@ -3379,6 +3379,29 @@
    "rls_incidental": [],
    "schema_paths": [],
    "tenant_paths": []
+  },
+  {
+   "full_name": "superkoda/superkoda",
+   "stars": 1039,
+   "description": "Business apps you can change by asking.",
+   "topics": [
+    "business-application-platform",
+    "customizable",
+    "development-tools",
+    "java",
+    "multitenancy",
+    "open-source",
+    "openkoda",
+    "spring-boot"
+   ],
+   "language": null,
+   "pushed_at": "2026-10-23T12:10:37Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
   }
  ]
 }
