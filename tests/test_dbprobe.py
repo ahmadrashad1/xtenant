@@ -23,7 +23,8 @@ def test_policy_ignoring_the_tenant_permits_cross_tenant(pg_factory):
 
 def test_predicate_inside_a_function_still_isolates(pg_factory):
     v = probe_table(pg_factory, FixtureAdapter(), P_T1, "doc_via_fn")
-    assert v.foreign_rows == 0
+    # visible_rows > 0 matters: on an empty table foreign_rows == 0 proves nothing.
+    assert v.visible_rows > 0 and v.foreign_rows == 0
 
 
 def test_rls_enabled_without_policy_shows_nothing(pg_factory):
