@@ -1019,5 +1019,17 @@
    "test/integration/js/postgres/index.js"
   ],
   "complete": true
+ },
+ "projectcapsule/capsule": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "continew-org/continew-admin": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
  }
 }
