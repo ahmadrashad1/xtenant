@@ -1179,5 +1179,31 @@
   "tenant_column": [],
   "schema_per_tenant": [],
   "complete": true
+ },
+ "bennylope/django-organizations": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "tenancy/tenancy": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "heliocosta-dev/revenue-centric-design": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "sagframe/sagacity-sqltoy": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "trunk/sqltoy-orm-core/src/test/java/org/sagacity/sqltoy/dialect/PageOptimizeUtilsNamespaceTest.java"
+  ],
+  "complete": true
  }
 }

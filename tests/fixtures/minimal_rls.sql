@@ -91,6 +91,8 @@ CREATE TABLE doc_via_fn (
 ALTER TABLE doc_via_fn ENABLE ROW LEVEL SECURITY;
 CREATE POLICY doc_via_fn_tenant ON doc_via_fn FOR ALL
     USING (public.is_tenant_member(tenant_id));
+INSERT INTO doc_via_fn (tenant_id, marker) VALUES
+    ('t1', 't1-docviafn-1-6b2d41fa'), ('t2', 't2-docviafn-1-0c8e57b1');
 
 -- A tenant column, RLS enabled, and a policy that ignores the tenant entirely.
 CREATE TABLE loose (

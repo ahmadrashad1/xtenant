@@ -3036,6 +3036,98 @@
    "rls_incidental": [],
    "schema_paths": [],
    "tenant_paths": []
+  },
+  {
+   "full_name": "bennylope/django-organizations",
+   "stars": 1363,
+   "description": ":couple: Multi-user accounts for Django projects",
+   "topics": [
+    "accounts",
+    "django",
+    "groups",
+    "multi-tenant",
+    "organisation",
+    "organization",
+    "python"
+   ],
+   "language": "Python",
+   "pushed_at": "2026-11-01T19:36:40Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "tenancy/tenancy",
+   "stars": 1339,
+   "description": "Run multiple websites using the same Laravel installation while keeping tenant specific data separated for fully independent multi-domain setups.",
+   "topics": [
+    "hacktoberfest",
+    "laravel",
+    "multi-tenant",
+    "php",
+    "saas",
+    "tenancy"
+   ],
+   "language": "PHP",
+   "pushed_at": "2026-07-01T02:12:37Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "heliocosta-dev/revenue-centric-design",
+   "stars": 1164,
+   "description": "Product-design, conversion & behavioral-science principles for SaaS",
+   "topics": [
+    "agent-skills",
+    "behavioral-science",
+    "claude",
+    "codex",
+    "cro",
+    "product-design",
+    "saas",
+    "skills-sh"
+   ],
+   "language": "Python",
+   "pushed_at": "2026-09-04T11:58:20Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "sagframe/sagacity-sqltoy",
+   "stars": 1151,
+   "description": "Java ORM alternative to MyBatis & Hibernate: JPA-style CRUD + SQL-first queries. Dynamic conditions without <if> blocks; one SQL across 25 databases (auto dialect & function adaptation); self-optimizing pagination; cache translate (no dictionary JOINs); race-proof updateFetch ledgers; sharding, multi-tenancy, data masking. In production since 2008.",
+   "topics": [
+    "java",
+    "orm",
+    "sagacity",
+    "sagacity-orm",
+    "sagacity-sqltoy",
+    "spring-boot",
+    "sql",
+    "sql-orm",
+    "sqltoy",
+    "sqltoy-orm",
+    "sqltoy-sql"
+   ],
+   "language": "Java",
+   "pushed_at": "2026-11-26T09:39:35Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
   }
  ]
 }
