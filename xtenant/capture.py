@@ -39,6 +39,25 @@ class Request:
         return hash((self.method, self.path, self.principal_id, self.resource))
 
 
+#: Headers that carry a credential or a session. They are dropped from a
+#: captured request, because the replay substitutes the attacker's own. Every
+#: other header is kept: review finding I10 was that recording none of them
+#: stripped Content-Type and Accept too, so replayed writes would come back
+#: 400 or 415 and be scored as the application denying the request -- a bias
+#: pointing straight at this paper's own thesis.
+CREDENTIAL_HEADERS = frozenset({
+    "authorization", "cookie", "set-cookie", "x-api-key", "x-auth-token",
+    "x-csrf-token", "x-xsrf-token", "proxy-authorization",
+})
+
+
+def sanitize_headers(headers: dict[str, str],
+                     drop: tuple[str, ...] = ()) -> dict[str, str]:
+    """Keep every header except the ones that carry an identity."""
+    banned = CREDENTIAL_HEADERS | {name.lower() for name in drop}
+    return {k: v for k, v in headers.items() if k.lower() not in banned}
+
+
 def save_corpus(requests: list[Request], path: str | pathlib.Path) -> None:
     """Write a corpus as indented JSON, so a reviewer can read the diff."""
     pathlib.Path(path).write_text(
@@ -77,7 +96,10 @@ def record_corpus(base_url: str, adapter, principal, resources: list[str],
             resource = next((r for r in resources if r in path), "")
             captured.append(Request(
                 method=request.method, path=path, query=query,
-                headers={}, body=request.post_data,
+                headers=sanitize_headers(
+                    dict(request.headers),
+                    drop=tuple(adapter.session_headers(principal))),
+                body=request.post_data,
                 principal_id=principal.id, resource=resource))
 
         page.on("request", on_request)

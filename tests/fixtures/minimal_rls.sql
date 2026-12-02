@@ -141,3 +141,128 @@ CREATE TRIGGER doc_audit AFTER UPDATE ON doc
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON strict, fixture_audit TO app_user, app_admin;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_user, app_admin;
+
+-- ---------------------------------------------------------------------------
+-- Cases the first audit got wrong (whole-branch review C1, I1, I2, Minor 8).
+-- ---------------------------------------------------------------------------
+
+-- A varchar tenant column: pg_policies renders the qual with a ::text cast,
+-- which a naive "column immediately followed by an operator" regex misses.
+CREATE TABLE cast_bound (
+    id        SERIAL PRIMARY KEY,
+    tenant_id VARCHAR(64) NOT NULL,
+    marker    TEXT NOT NULL
+);
+ALTER TABLE cast_bound ENABLE ROW LEVEL SECURITY;
+CREATE POLICY cast_bound_tenant ON cast_bound FOR ALL
+    USING (tenant_id = current_setting('session.tenant', true));
+INSERT INTO cast_bound (tenant_id, marker) VALUES
+    ('t1', 't1-castbound-1-11aa22bb'), ('t2', 't2-castbound-1-33cc44dd');
+
+-- A parent/child consistency join: the tenant column appears in an equality,
+-- but against another ROW, never against the asker. Syntactically it looks
+-- tenant-bound; semantically it binds nothing.
+CREATE TABLE parent_row (
+    id        SERIAL PRIMARY KEY,
+    tenant_id TEXT NOT NULL
+);
+INSERT INTO parent_row (tenant_id) VALUES ('t1'), ('t2');
+CREATE TABLE child_row (
+    id        SERIAL PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    parent    INT NOT NULL REFERENCES parent_row(id),
+    marker    TEXT NOT NULL
+);
+ALTER TABLE child_row ENABLE ROW LEVEL SECURITY;
+CREATE POLICY child_parent_consistency ON child_row FOR ALL
+    USING (EXISTS (SELECT 1 FROM parent_row p
+                   WHERE p.id = child_row.parent
+                     AND p.tenant_id = child_row.tenant_id));
+INSERT INTO child_row (tenant_id, parent, marker) VALUES
+    ('t1', 1, 't1-childrow-1-55ee66ff'), ('t2', 2, 't2-childrow-1-77aa88bb');
+
+-- A platform-admin bypass whose body happens to mention a tenant column but
+-- which takes no arguments and relates nothing to the asking tenant.
+CREATE FUNCTION public.is_platform_admin() RETURNS BOOLEAN AS $$
+    SELECT EXISTS (SELECT 1 FROM tenant_member
+                   WHERE tenant_member.tenant_id = 'platform'
+                     AND tenant_member.member = current_setting('session.user', true));
+$$ LANGUAGE SQL STABLE SECURITY DEFINER;
+CREATE TABLE admin_only (
+    id        SERIAL PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    marker    TEXT NOT NULL
+);
+ALTER TABLE admin_only ENABLE ROW LEVEL SECURITY;
+CREATE POLICY admin_only_p ON admin_only FOR ALL
+    USING (public.is_platform_admin());
+INSERT INTO admin_only (tenant_id, marker) VALUES
+    ('t1', 't1-adminonly-1-99cc00dd');
+
+-- An anti-binding: every tenant EXCEPT one. Syntactically an equality test on
+-- the tenant column; semantically the opposite of isolation.
+CREATE TABLE anti (
+    id        SERIAL PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    marker    TEXT NOT NULL
+);
+ALTER TABLE anti ENABLE ROW LEVEL SECURITY;
+CREATE POLICY anti_p ON anti FOR ALL USING (tenant_id <> 'nobody');
+INSERT INTO anti (tenant_id, marker) VALUES
+    ('t1', 't1-anti-1-aabbccdd'), ('t2', 't2-anti-1-eeff0011');
+
+-- A partitioned table, correctly protected. relkind is 'p', not 'r'.
+CREATE TABLE ev (
+    id        SERIAL,
+    tenant_id TEXT NOT NULL,
+    marker    TEXT NOT NULL
+) PARTITION BY LIST (tenant_id);
+CREATE TABLE ev_t1 PARTITION OF ev FOR VALUES IN ('t1');
+CREATE TABLE ev_t2 PARTITION OF ev FOR VALUES IN ('t2');
+ALTER TABLE ev ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ev FORCE ROW LEVEL SECURITY;
+CREATE POLICY ev_tenant ON ev FOR ALL
+    USING (tenant_id = current_setting('session.tenant', true));
+INSERT INTO ev (tenant_id, marker) VALUES
+    ('t1', 't1-ev-1-12ab34cd'), ('t2', 't2-ev-1-56ef78ab');
+
+-- Separate SELECT and UPDATE policies with different predicates: the write
+-- side permits every tenant while the read side does not. The first write
+-- probe could not see this.
+CREATE TABLE split (
+    id        SERIAL PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    marker    TEXT NOT NULL
+);
+ALTER TABLE split ENABLE ROW LEVEL SECURITY;
+CREATE POLICY split_read ON split FOR SELECT
+    USING (tenant_id = current_setting('session.tenant', true));
+CREATE POLICY split_write ON split FOR UPDATE USING (true);
+INSERT INTO split (tenant_id, marker) VALUES
+    ('t1', 't1-split-1-0f1e2d3c'), ('t2', 't2-split-1-4b5a6978'),
+    ('t2', 't2-split-2-8c9daebf');
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON cast_bound, child_row, parent_row,
+    admin_only, anti, ev, split TO app_user, app_admin;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_user, app_admin;
+
+-- A large policy that contains BOTH a parent/child tenant join AND an
+-- identity check, in separate clauses. windmill's real policies look like
+-- this, and an expression-level test counts them as tenant-bound even though
+-- nothing relates the tenant column to the asker.
+CREATE TABLE mixed (
+    id        SERIAL PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    owner     TEXT NOT NULL,
+    parent    INT NOT NULL REFERENCES parent_row(id),
+    marker    TEXT NOT NULL
+);
+ALTER TABLE mixed ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mixed_p ON mixed FOR ALL
+    USING (EXISTS (SELECT 1 FROM parent_row p
+                   WHERE p.id = mixed.parent AND p.tenant_id = mixed.tenant_id)
+           AND owner = current_setting('session.user', true));
+INSERT INTO mixed (tenant_id, owner, parent, marker) VALUES
+    ('t1', 'alice', 1, 't1-mixed-1-aa11bb22'),
+    ('t2', 'bob', 2, 't2-mixed-1-cc33dd44');
+GRANT SELECT, INSERT, UPDATE, DELETE ON mixed TO app_user, app_admin;

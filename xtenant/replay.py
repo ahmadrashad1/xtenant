@@ -20,11 +20,12 @@ from typing import Sequence
 import httpx
 
 from xtenant.capture import Request
-from xtenant.markers import marker
+from xtenant.markers import DEFAULT_MARKERS_PER_RESOURCE, marker
 from xtenant.principals import Pair, Principal, axis_of
 
-#: How many markers per (tenant, resource) the seeding step creates.
-MARKERS_PER_RESOURCE = 2
+#: How many markers per (tenant, resource) the seeding step creates. Imported
+#: from the seeding module so the two cannot drift apart.
+MARKERS_PER_RESOURCE = DEFAULT_MARKERS_PER_RESOURCE
 
 
 @dataclass
@@ -54,7 +55,11 @@ def replay(request: Request, as_principal: Principal, adapter,
            client: httpx.Client | None = None) -> ReplayResult:
     """Send `request` as `as_principal` and decide whether it leaked."""
     if markers is None:
-        markers = expected_markers(victim, request.resource) if victim else []
+        if victim is None:
+            raise ValueError(
+                "replay needs either a victim principal or an explicit marker "
+                "list: with neither, every response looks like a denial")
+        markers = expected_markers(victim, request.resource)
 
     headers = {**request.headers, **adapter.session_headers(as_principal)}
     owns_client = client is None

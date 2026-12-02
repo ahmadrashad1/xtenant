@@ -3,9 +3,12 @@
 
 Every figure in `paper/main.tex` is written `\\result{key}`. This resolves each
 key against `results/figures.json`, which `tools/make_figures.py` derives from
-the committed CSVs. A key with no backing figure is an error, and so is a bare
-numeral in a results sentence -- the two ways a number drifts away from the
-measurement that produced it.
+the committed CSVs. A key with no backing figure is an error.
+
+This checks the keys, not the prose: a bare numeral typed into a sentence is
+not caught here. `tests/test_paper_gates.py` closes the other half of the gap
+by asserting that `figures.json` equals what `make_figures` recomputes from the
+CSVs, so a hand-edited figure cannot survive either.
 """
 
 from __future__ import annotations

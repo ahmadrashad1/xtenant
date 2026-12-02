@@ -11,7 +11,9 @@ from xtenant.principals import Principal
 P_T1 = Principal("p1", tenant="t1", role="agent", user="alice")
 P_T2 = Principal("p2", tenant="t2", role="agent", user="bob")
 
-FIXTURE_TABLES = ("doc", "note", "log", "loose", "doc_via_fn", "strict")
+FIXTURE_TABLES = ("doc", "note", "log", "loose", "doc_via_fn", "strict",
+                  "cast_bound", "child_row", "admin_only", "anti", "ev",
+                  "split")
 
 
 class FixtureAdapter:

@@ -61,30 +61,48 @@ def classify(app_permits: bool, db_permits: bool) -> str:
 
 
 def join(app_results: Iterable[Any], db_results: Iterable[Any],
-         allow_approximate: bool = False) -> list[Finding]:
+         allow_approximate: bool = False,
+         dimension: str = "read") -> list[Finding]:
     """Join the two layers' measurements into findings.
 
     `app_results` expose `.resource`, `.pair` and `.permitted`; `db_results`
-    expose `.table`, `.principal` and `.permits_cross_tenant`, which is how
-    `DbVerdict` and `ReplayResult` are shaped. Duck-typed rather than imported
-    because the oracle is specified before the replay engine exists
-    (ruling PF-4).
+    expose `.table`, `.principal` and the permit flag for the chosen
+    dimension. Duck-typed rather than imported because the oracle is specified
+    before the replay engine exists (ruling PF-4).
 
-    A database result whose policy raised yields no finding: an unanswered
-    question is not evidence either way, and silently treating it as "denied"
-    would turn a crash into a clean bill of health.
+    `dimension` selects which half of the database verdict to classify. BTAC is
+    defined over reads *or* modifications, and a table may be tenant-bound for
+    one and not the other: review found a case where the read side isolates and
+    the write side permits every tenant, which a read-only classification
+    published as merely a broken feature.
 
-    The database verdict says that a principal reaches *some* other tenant, not
-    which one. With exactly two tenants those are the same statement. With
-    three or more they are not, so this refuses to guess unless the caller
-    accepts the approximation, and every finding it then returns is marked
-    `approximate` (ruling T6-1).
+    A database result whose measurement did not complete yields no finding: an
+    unanswered question is not evidence either way, and treating it as "denied"
+    would turn a probe failure into a clean bill of health.
+
+    Only cross-tenant pairs are classified. A same-tenant pair paired with a
+    cross-tenant database verdict would be published as a breach against a
+    victim in the asker's own tenant (finding I8).
+
+    The database verdict says a principal reaches *some* other tenant, not
+    which one. With two tenants those are the same statement; with three they
+    are not, so this refuses to guess unless the caller accepts the
+    approximation. Tenants are counted from both sides, because a third tenant
+    present only in the database results would otherwise slip past the guard
+    (finding I7).
     """
-    app_list = list(app_results)
+    if dimension not in ("read", "write"):
+        raise ValueError(f"unknown dimension: {dimension!r}")
+    attribute = ("permits_cross_tenant" if dimension == "read"
+                 else "permits_cross_tenant_write")
+
+    app_list = [r for r in app_results if getattr(r.pair, "axis", None) == "TAC"]
     db_list = list(db_results)
 
-    tenants = {p.pair.attacker.tenant for p in app_list} | {
-        p.pair.victim.tenant for p in app_list}
+    tenants = {p.pair.attacker.tenant for p in app_list}
+    tenants |= {p.pair.victim.tenant for p in app_list}
+    tenants |= {v.principal.tenant for v in db_list
+                if getattr(v, "principal", None) is not None}
     if len(tenants) > 2 and not allow_approximate:
         raise ValueError(
             "cannot attribute a database verdict across three or more tenants: "
@@ -95,7 +113,9 @@ def join(app_results: Iterable[Any], db_results: Iterable[Any],
     for verdict in db_list:
         if getattr(verdict, "policy_error", None) is not None:
             continue
-        if verdict.permits_cross_tenant is None:
+        if getattr(verdict, "instrument_error", None) is not None:
+            continue
+        if getattr(verdict, attribute, None) is None:
             continue
         by_key[(verdict.table, verdict.principal)] = verdict
 
@@ -107,7 +127,7 @@ def join(app_results: Iterable[Any], db_results: Iterable[Any],
         findings.append(Finding(
             resource=result.resource,
             pair=result.pair,
-            verdict=classify(result.permitted, verdict.permits_cross_tenant),
+            verdict=classify(result.permitted, getattr(verdict, attribute)),
             app_evidence=result,
             db_evidence=verdict,
             approximate=approximate,

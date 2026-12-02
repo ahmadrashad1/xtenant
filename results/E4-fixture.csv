@@ -1,6 +1,10 @@
-subject,fault_id,layer,target,expected_verdict,detected,evidence
-fixture,F1,DB,doc,BREACH,True,visible=4 foreign=2 write_reach=4
-fixture,F2,DB,note,BREACH,True,visible=2 foreign=1 write_reach=2
-fixture,F3,DB,doc,BREACH,True,visible=4 foreign=2 write_reach=4
-fixture,F4,DB,doc_via_fn,BREACH,True,visible=2 foreign=1 write_reach=2
-fixture,F5,APP,doc,BREACH,False,connection-mechanism fault; measured in E5
+subject,fault_id,layer,target,expected_verdict,detected,is_control,evidence
+fixture,F1,DB,doc,BREACH,True,False,visible=4 foreign=2 write_reach=4 foreign_write=2
+fixture,F2,DB,note,BREACH,True,False,visible=2 foreign=1 write_reach=2 foreign_write=1
+fixture,F3,DB,doc,BREACH,True,False,visible=4 foreign=2 write_reach=2 foreign_write=0
+fixture,F4,DB,doc_via_fn,BREACH,True,False,visible=2 foreign=1 write_reach=2 foreign_write=1
+fixture,F5,APP,doc,BREACH,False,False,connection-mechanism fault; measured in E5
+fixture,C-doc,DB,doc,DEFENDED,False,True,visible=2 foreign=0 foreign_write=0
+fixture,C-doc_via_fn,DB,doc_via_fn,DEFENDED,False,True,visible=1 foreign=0 foreign_write=0
+fixture,C-cast_bound,DB,cast_bound,DEFENDED,False,True,visible=1 foreign=0 foreign_write=0
+fixture,C-ev,DB,ev,DEFENDED,False,True,visible=1 foreign=0 foreign_write=0

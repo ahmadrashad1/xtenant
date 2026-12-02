@@ -30,6 +30,7 @@ RLS_ABSENT_WITH_TENANT_COLUMN = "rls_absent_with_tenant_column"
 #: Report-level findings (ruling PF-3).
 BYPASSRLS_ROLE = "bypassrls_role"
 NO_DATABASE_ENFORCEMENT = "no_database_enforcement"
+NO_TENANT_COLUMN_RECOGNISED = "no_tenant_column_recognised"
 
 _IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 #: A call like `public.is_member_of(` or `is_tenant_member(`, excluding the SQL
@@ -40,21 +41,74 @@ _NOT_A_FUNCTION = frozenset({
     "cast", "any", "all", "coalesce", "nullif", "row",
 })
 
+#: Where a principal's identity can enter a policy. A predicate that does not
+#: reference one of these cannot be relating anything to the asker.
+_IDENTITY = re.compile(
+    r"current_setting\s*\(|auth\.uid\s*\(|auth\.jwt\s*\(|auth\.role\s*\("
+    r"|request\.jwt|\bsession_user\b|\bcurrent_user\b", re.I)
+
 
 def _binds(expression: str, column: str) -> bool:
-    """True if `expression` compares `column` to something.
+    """True if `expression` compares `column` for equality or membership.
 
-    Both orders are accepted, since a policy may be written either way, and an
-    `IN` test counts: `organization_id IN (select ...)` binds just as much as
-    an equality does.
+    Two things the first implementation got wrong, both found by review:
+
+    `pg_policies.qual` is rendered from the parse tree, so a column whose type
+    does not match the comparison is emitted parenthesised and cast --
+    `(d.workspace_id)::text = ...`. Requiring the operator to follow the column
+    immediately missed every such policy, which understated one subject's count
+    by a factor of four.
+
+    And `<>` is not a binding. `tenant_id <> 'nobody'` exposes every other
+    tenant; counting it as tenant-bound inverts the finding.
     """
     if not expression:
         return False
     col = re.escape(column)
+    # optional qualifier, optional quoting, optional cast, optional closing
+    # parens between the column and its operator
+    ref = rf'(?:{_IDENT}\.)?"?{col}"?(?:\s*\)*\s*::\s*[\w ]+)?\s*\)*'
     return bool(
-        re.search(rf"\b{col}\b\s*(?:=|<>|!=|\bIN\b)", expression, re.I)
-        or re.search(rf"(?:=|<>|!=)\s*(?:{_IDENT}\.)?\b{col}\b", expression, re.I)
+        re.search(rf"{ref}\s*(?:=|\bIN\b)", expression, re.I)
+        or re.search(rf"(?:=|\bIN\b)\s*\(*\s*{ref}", expression, re.I)
     )
+
+
+def _has_identity(expression: str) -> bool:
+    """True if the expression reads the asking principal's identity."""
+    return bool(expression) and bool(_IDENTITY.search(expression))
+
+
+def _called_with_column(expression: str, column: str) -> set[str]:
+    """Functions the expression calls **passing** `column` as an argument.
+
+    A function that never receives the tenant column cannot be constraining
+    it, however much its body mentions one. Review finding I1: without this,
+    a pure platform-admin bypass whose body happens to compare some tenant
+    column scored as tenant-bound.
+    """
+    if not expression:
+        return set()
+    out: set[str] = set()
+    col = re.escape(column)
+    for match in _CALL.finditer(expression):
+        name = match.group(1).lower()
+        if name in _NOT_A_FUNCTION:
+            continue
+        # Read the argument list, balancing parentheses.
+        depth, index = 0, match.end() - 1
+        while index < len(expression):
+            if expression[index] == "(":
+                depth += 1
+            elif expression[index] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            index += 1
+        args = expression[match.end():index]
+        if re.search(rf'(?:{_IDENT}\.)?"?{col}"?\b', args, re.I):
+            out.add(name)
+    return out
 
 
 def _called_functions(expression: str) -> set[str]:
@@ -72,7 +126,7 @@ class TableAudit:
     rls_enabled: bool
     rls_forced: bool
     policy_count: int
-    tenant_bound_policies: int
+    tenant_referencing_policies: int
     tenant_column: str | None
     flags: list[str] = field(default_factory=list)
 
@@ -82,6 +136,70 @@ class StructuralReport:
     tables: list[TableAudit]
     bypassrls_roles: list[str]
     flags: list[str] = field(default_factory=list)
+
+
+#: Boolean connectives, used to split a policy expression into clauses. A
+#: connective inside a subquery splits a clause it should not, which makes the
+#: test stricter rather than looser -- the safe direction for a measurement
+#: that would otherwise over-report protection.
+_CONNECTIVE = re.compile(r"\b(?:AND|OR)\b", re.I)
+
+
+def _clauses(expression: str) -> list[str]:
+    return [atom for atom in _CONNECTIVE.split(expression or "") if atom.strip()]
+
+
+def _is_consistency_join(clause: str, tenant_column: str,
+                         tenant_columns: tuple[str, ...]) -> bool:
+    """True if the clause only equates two rows' tenant columns.
+
+    `d.workspace_id = eval_case.workspace_id` keeps a child row consistent
+    with its parent. It constrains nothing about who is asking, so it must not
+    count as a tenant binding however prominently the column appears.
+    """
+    col = re.escape(tenant_column)
+    pattern = rf'(?:{_IDENT}\.)?"?{col}"?(?:\s*\)*\s*::\s*[\w ]+)?\s*\)*'
+    # two separate references to a tenant column on either side of one `=`
+    return bool(re.search(rf"{pattern}\s*=\s*\(*\s*{pattern}", clause, re.I))
+
+
+def _tenant_referencing(expression: str, tenant_column: str,
+                        bodies: dict[str, str],
+                        tenant_columns: tuple[str, ...]) -> bool:
+    """True if this policy's decision depends on identity AND on the tenant.
+
+    Both halves are required, and requiring both is the correction review
+    finding C1 forced. The paper's claim is semantic -- "the database is told
+    which tenant is asking, and the policy uses it" -- so a predicate that
+    compares the tenant column to *another row's* tenant column, as a
+    parent/child consistency join does, is not a tenant binding even though
+    the column appears in an equality. Measured on a real subject, the purely
+    syntactic reading counted 14 such policies that constrain nothing about
+    the asker.
+    """
+    # Per clause, not per expression. A policy is a conjunction of
+    # independent tests, and a large one can contain a parent/child tenant
+    # join in one clause and an identity check in another without relating
+    # the tenant column to the asker at all -- which is exactly the shape of
+    # the policies this correction was written for.
+    if any(_binds(atom, tenant_column) and _has_identity(atom)
+           and not _is_consistency_join(atom, tenant_column, tenant_columns)
+           for atom in _clauses(expression)):
+        return True
+    # One level of indirection: the predicate may live inside a function the
+    # policy calls, but only if the policy passes the tenant column to it.
+    for name in _called_with_column(expression, tenant_column):
+        body = bodies.get(name, "")
+        if not _has_identity(body):
+            continue
+        for candidate in tenant_columns:
+            if not _binds(body, candidate):
+                continue
+            if all(_is_consistency_join(atom, candidate, tenant_columns)
+                   for atom in _clauses(body) if _binds(atom, candidate)):
+                continue
+            return True
+    return False
 
 
 def _function_bodies(conn) -> dict[str, str]:
@@ -94,7 +212,8 @@ def _function_bodies(conn) -> dict[str, str]:
 
 
 def audit(conn, tenant_columns: tuple[str, ...] = DEFAULT_TENANT_COLUMNS,
-          resolve_functions: bool = True) -> StructuralReport:
+          resolve_functions: bool = True,
+          app_roles: tuple[str, ...] | None = None) -> StructuralReport:
     """Audit database-enforced tenant isolation in the connection's database.
 
     `resolve_functions=False` reads policy expressions only, which is what a
@@ -106,7 +225,7 @@ def audit(conn, tenant_columns: tuple[str, ...] = DEFAULT_TENANT_COLUMNS,
     tables = conn.execute(
         "select c.relname, c.relrowsecurity, c.relforcerowsecurity "
         "from pg_class c join pg_namespace n on n.oid = c.relnamespace "
-        "where c.relkind = 'r' and n.nspname = 'public' "
+        "where c.relkind in ('r', 'p') and n.nspname = 'public' "
         "order by c.relname"
     ).fetchall()
 
@@ -136,13 +255,8 @@ def audit(conn, tenant_columns: tuple[str, ...] = DEFAULT_TENANT_COLUMNS,
         if tenant_column:
             for qual, with_check in table_policies:
                 expression = f"{qual} {with_check}"
-                if _binds(expression, tenant_column):
-                    bound += 1
-                    continue
-                # Resolve one level: a function the policy calls may hold the
-                # predicate, as Subject A's is_member_of does.
-                if any(_binds(bodies.get(fn, ""), tenant_column)
-                       for fn in _called_functions(expression)):
+                if _tenant_referencing(expression, tenant_column, bodies,
+                                       tenant_columns):
                     bound += 1
 
         flags: list[str] = []
@@ -160,19 +274,30 @@ def audit(conn, tenant_columns: tuple[str, ...] = DEFAULT_TENANT_COLUMNS,
             rls_enabled=bool(rls_enabled),
             rls_forced=bool(rls_forced),
             policy_count=len(table_policies),
-            tenant_bound_policies=bound,
+            tenant_referencing_policies=bound,
             tenant_column=tenant_column,
             flags=flags,
         ))
 
     # A superuser bypasses RLS whether or not it carries the attribute, so both
     # are reported: either one makes policies inert for that connection.
-    bypassrls_roles = [
-        r[0] for r in conn.execute(
-            "select rolname from pg_roles "
-            "where rolbypassrls or rolsuper order by rolname"
-        ).fetchall()
-    ]
+    if app_roles:
+        # SPEC C1 asks for roles the application can connect as. Roles are
+        # cluster-global, so listing every attribute holder mixes in other
+        # databases' roles and every installation's superuser (finding I6).
+        bypassrls_roles = [
+            r[0] for r in conn.execute(
+                "select rolname from pg_roles "
+                "where (rolbypassrls or rolsuper) and rolname = any(%s) "
+                "order by rolname", (list(app_roles),)).fetchall()
+        ]
+    else:
+        bypassrls_roles = [
+            r[0] for r in conn.execute(
+                "select rolname from pg_roles "
+                "where rolbypassrls or rolsuper order by rolname"
+            ).fetchall()
+        ]
 
     report_flags: list[str] = []
     if bypassrls_roles:
@@ -180,6 +305,11 @@ def audit(conn, tenant_columns: tuple[str, ...] = DEFAULT_TENANT_COLUMNS,
     if any(t.tenant_column for t in audited) and not any(
             t.rls_enabled for t in audited):
         report_flags.append(NO_DATABASE_ENFORCEMENT)
+    if audited and not any(t.tenant_column for t in audited):
+        # Review Focus 1 must not rest on a hardcoded column list: a subject
+        # that names its tenant column something else would otherwise produce
+        # an empty report that reads as clean (finding I3).
+        report_flags.append(NO_TENANT_COLUMN_RECOGNISED)
 
     return StructuralReport(tables=audited,
                             bypassrls_roles=bypassrls_roles,

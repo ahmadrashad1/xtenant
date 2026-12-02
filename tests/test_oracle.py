@@ -99,3 +99,39 @@ def test_three_tenants_allowed_when_approximation_accepted():
                     allow_approximate=True)
     assert len(findings) == 2
     assert all(f.approximate for f in findings)
+
+
+def test_write_dimension_classifies_the_split_table_as_a_breach():
+    """Review C2: a write-side breach must not be published as DEFENDED."""
+    @dataclass
+    class Db:
+        table: str
+        principal: object
+        permits_cross_tenant: bool | None
+        permits_cross_tenant_write: bool | None
+        policy_error: str | None = None
+
+    db = Db("split", P_T1, False, True)
+    app = app_r("split", PAIR_A, True)
+    assert join([app], [db], dimension="read")[0].verdict == "BROKEN_FEATURE"
+    assert join([app], [db], dimension="write")[0].verdict == "BREACH"
+
+
+def test_join_rejects_an_unknown_dimension():
+    with pytest.raises(ValueError, match="dimension"):
+        join([app_r("doc", PAIR_A)], [db_r("doc", PAIR_A)], dimension="sideways")
+
+
+def test_i7_guard_counts_tenants_from_the_database_side_too():
+    from xtenant.principals import Principal
+    p3 = Principal("p3", "t3", "agent", "carol")
+    with pytest.raises(ValueError, match="three or more tenants"):
+        join([app_r("doc", PAIR_A)],
+             [db_r("doc", PAIR_A), FakeDb("doc", p3, True)])
+
+
+def test_i8_same_tenant_pairs_are_not_given_a_cross_tenant_verdict():
+    from xtenant.principals import Pair, Principal
+    same = Principal("p1b", "t1", "admin", "dave")
+    pair = Pair(attacker=P_T1, victim=same, axis="VAC")
+    assert join([app_r("doc", pair)], [db_r("doc", pair)]) == []

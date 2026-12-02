@@ -75,3 +75,54 @@ def test_sequence_advance_is_tolerated_and_visible(pg_factory):
     before = sequence_value(pg_factory, "fixture_audit_id_seq")
     probe_table(pg_factory, FixtureAdapter(), P_T1, "doc")
     assert sequence_value(pg_factory, "fixture_audit_id_seq") >= before
+
+
+# --- whole-branch review: C2, I4, I11 ---------------------------------------
+
+def test_c2_split_policies_expose_cross_tenant_write_reach(pg_factory):
+    """Read side tenant-bound, write side unconditional.
+
+    The old `UPDATE t SET col = col` probe read the column, which pulled the
+    SELECT policy into the row selection and reported write_reach == visible.
+    It therefore published DEFENDED for a table where the database permits a
+    mass cross-tenant overwrite.
+    """
+    v = probe_table(pg_factory, FixtureAdapter(), P_T1, "split")
+    assert v.foreign_rows == 0                      # cannot read other tenants
+    assert v.foreign_write_reach >= 2               # can write all of them
+    assert v.permits_cross_tenant is False
+    assert v.permits_cross_tenant_write is True
+
+
+def test_c2_tenant_bound_table_has_no_foreign_write_reach(pg_factory):
+    v = probe_table(pg_factory, FixtureAdapter(), P_T1, "doc")
+    assert v.foreign_write_reach == 0
+    assert v.permits_cross_tenant_write is False
+
+
+def test_c2_table_without_rls_permits_writing_every_tenant(pg_factory):
+    v = probe_table(pg_factory, FixtureAdapter(), P_T1, "log")
+    assert v.permits_cross_tenant_write is True
+
+
+def test_i11_probe_performs_no_write_at_all(pg_factory):
+    """The strong form of non-destructiveness: the UPDATE trigger never fires.
+
+    The previous probe rewrote every visible row, which a rollback undoes but
+    which still produces dead tuples, WAL and row locks on a live subject.
+    """
+    before = sequence_value(pg_factory, "fixture_audit_id_seq")
+    probe_table(pg_factory, FixtureAdapter(), P_T1, "doc")
+    assert sequence_value(pg_factory, "fixture_audit_id_seq") == before
+    assert audit_count(pg_factory) == 0
+
+
+def test_i4_missing_table_is_an_instrument_error_not_a_policy_error(pg_factory):
+    v = probe_table(pg_factory, FixtureAdapter(), P_T1, "no_such_table")
+    assert v.instrument_error is not None and v.policy_error is None
+    assert v.permits_cross_tenant is None
+
+
+def test_i4_policy_that_raises_is_still_a_policy_error(pg_factory):
+    v = probe_table(pg_factory, BrokenContextAdapter(), P_T1, "strict")
+    assert v.policy_error is not None and v.instrument_error is None
