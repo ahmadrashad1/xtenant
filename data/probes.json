@@ -887,5 +887,137 @@
   "tenant_column": [],
   "schema_per_tenant": [],
   "complete": true
+ },
+ "zenstackhq/zenstack": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "packages/create-zenstack/src/index.ts",
+   "tests/e2e/orm/client-api/unsupported.test.ts",
+   "packages/zod/test/factory.test.ts",
+   "tests/e2e/orm/client-api/zod.test-d.ts",
+   "tests/e2e/orm/client-api/zod.test.ts",
+   "packages/server/test/openapi/rest-openapi.test.ts"
+  ],
+  "complete": true
+ },
+ "jeremylongshore/tons-of-skills-marketplace": {
+  "rls": [
+   "skills/.curated/supabase-hello-world/SKILL.md",
+   "skills/.curated/supabase-security-basics/SKILL.md",
+   "skills/.curated/supabase-policy-guardrails/SKILL.md",
+   "skills/.curated/supabase-schema-from-requirements/SKILL.md",
+   "skills/.curated/supabase-common-errors/references/errors.md",
+   "skills/.curated/supabase-security-basics/references/examples.md",
+   "skills/.curated/supabase-data-handling/references/rls-and-pii.md",
+   "skills/.curated/supabase-known-pitfalls/SKILL.md",
+   "skills/.curated/supabase-hello-world/references/implementation.md",
+   "skills/.curated/supabase-enterprise-rbac/references/rls-policies.md",
+   "plugins/saas-packs/supabase-pack/skills/supabase-hello-world/SKILL.md",
+   "skills/.curated/supabase-install-auth/SKILL.md",
+   "plugins/saas-packs/supabase-pack/skills/supabase-security-basics/SKILL.md",
+   "skills/.curated/supabase-data-handling/SKILL.md",
+   "skills/.curated/supabase-schema-from-requirements/references/rls-policies.md",
+   "skills/.curated/supabase-enterprise-rbac/SKILL.md",
+   "plugins/saas-packs/supabase-pack/README.md",
+   "skills/.curated/supabase-reference-architecture/SKILL.md",
+   "skills/.curated/supabase-local-dev-loop/SKILL.md",
+   "skills/.curated/supabase-prod-checklist/SKILL.md",
+   "plugins/saas-packs/supabase-pack/skills/supabase-policy-guardrails/SKILL.md",
+   "plugins/saas-packs/supabase-pack/skills/supabase-schema-from-requirements/SKILL.md",
+   "plugins/saas-packs/supabase-pack/skills/supabase-common-errors/references/errors.md",
+   "skills/.curated/supabase-policy-guardrails/references/ci-cost-security.md",
+   "plugins/saas-packs/supabase-pack/skills/supabase-security-basics/references/examples.md",
+   "plugins/saas-packs/supabase-pack/skills/supabase-data-handling/references/rls-and-pii.md",
+   "skills/.curated/supabase-architecture-variants/references/variant-a-monolith-(simple).md",
+   "skills/.curated/supabase-prod-checklist/references/examples.md",
+   "plugins/saas-packs/supabase-pack/skills/supabase-hello-world/references/implementation.md",
+   "plugins/saas-packs/supabase-pack/skills/supabase-known-pitfalls/SKILL.md"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "skills/.curated/customerio-known-pitfalls/references/implementation.md",
+   "plugins/community/geepers-agents/product/geepers_fullstack_dev.md",
+   "plugins/community/geepers-agents/agents/geepers_fullstack_dev.md",
+   "plugins/devops/fairdb-operations-kit/commands/fairdb-onboard-customer.md",
+   "plugins/saas-packs/customerio-pack/skills/customerio-known-pitfalls/references/implementation.md",
+   "plugins/packages/ai-ml-engineering-pack/plugins/03-rag-systems/agents/vector-db-expert.md",
+   "plugins/saas-packs/databricks-pack/000-docs/004-RL-RSRC-databricks-uc-bundles-ops-research.md",
+   "tests/fixtures/skill-frontmatter/78486d15/input.md"
+  ],
+  "complete": true
+ },
+ "kcp-dev/kcp": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "Django-CRM/Django-CRM": {
+  "rls": [
+   "backend/common/rls/__init__.py",
+   "docs/architecture/multi-tenancy-and-rls.md",
+   "docs/self-hosting/postgresql-and-rls.md",
+   "backend/webforms/migrations/0005_webform_lead_source_key.py",
+   "backend/common/migrations/0041_clear_stale_rls_force_flags.py",
+   "docs/architecture/background-jobs.md",
+   "docs/self-hosting/troubleshooting.md",
+   "backend/common/middleware/rls_context.py",
+   "docs/self-hosting/email-and-celery.md",
+   "backend/contacts/migrations/0015_backfill_contact_phone_e164.py",
+   "backend/opportunity/migrations/0017_salesgoal_currency.py",
+   "backend/leads/migrations/0017_leadstage_win_probability_range.py",
+   "backend/common/migrations/0058_saved_view_lead_source_keys.py",
+   "docs/contributing/adding-an-org-scoped-model.md",
+   "backend/opportunity/migrations/0024_map_deal_lead_sources.py",
+   "backend/common/migrations/0049_portal_token_inbound_mailbox.py",
+   "backend/automation/migrations/0002_rule_lead_source_keys.py",
+   "backend/webforms/migrations/0002_backfill_legacy_api_settings.py",
+   "backend/opportunity/migrations/0020_default_deal_pipelines.py",
+   "backend/leads/migrations/0021_lead_source_campaign_and_phone_e164.py",
+   "backend/common/migrations/0062_backfill_installed_apps.py",
+   "backend/crm/test_settings_postgres.py",
+   "backend/webforms/tests/test_legacy_provisioning.py"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "UnicomAI/wanwu": {
+  "rls": [
+   "configs/microservice/bff-service/configs/agent-skills/minimax/fullstack-dev/references/db-schema.md"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "pkg/openapi2skill/converter.go",
+   "configs/middleware/mysql/initdb.d/init.sql",
+   "configs/microservice/bff-service/configs/agent-skills/clawhub/ontology/SKILL.md"
+  ],
+  "complete": true
+ },
+ "apache/kyuubi": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "kyuubi-common/src/test/scala/org/apache/kyuubi/HiveEngineTests.scala",
+   "extensions/spark/kyuubi-spark-connector-hive/src/test/scala/org/apache/kyuubi/spark/connector/hive/command/CreateNamespaceSuite.scala",
+   "externals/kyuubi-trino-engine/src/test/scala/org/apache/kyuubi/engine/trino/operation/TrinoCatalogDatabaseOperationSuite.scala",
+   "externals/kyuubi-trino-engine/src/test/scala/org/apache/kyuubi/engine/trino/event/TrinoSqlEventSuite.scala",
+   "externals/kyuubi-trino-engine/src/test/scala/org/apache/kyuubi/engine/trino/operation/TrinoOperationSuite.scala",
+   "externals/kyuubi-jdbc-engine/src/test/scala/org/apache/kyuubi/engine/jdbc/postgresql/PostgreSQLOperationSuite.scala",
+   "externals/kyuubi-spark-sql-engine/src/test/scala/org/apache/kyuubi/engine/spark/util/SparkCatalogUtilsSuite.scala"
+  ],
+  "complete": true
+ },
+ "supabase/supavisor": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "docs/connecting/authentication.md",
+   "priv/repo/seeds_before_migration.exs",
+   "dev/postgres/00-setup.sql",
+   "test/integration/js/postgres/index.js"
+  ],
+  "complete": true
  }
 }
