@@ -1,6 +1,8 @@
 \documentclass[conference]{IEEEtran}
 \usepackage{booktabs}
 \usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \input{figures}
 
 \begin{document}
@@ -171,8 +173,11 @@ outside nothing is wrong.
 
 \section{Design}
 
-The instrument measures the two layers \emph{independently} and joins their
-results on the pair (resource, ordered principal pair). It does not attempt to
+\input{figures/architecture}
+
+Figure~\ref{fig:architecture} shows the arrangement. The instrument measures
+the two layers \emph{independently} and joins their results on the pair
+(resource, ordered principal pair). It does not attempt to
 match an HTTP request to the SQL that request caused. That correlation is the
 fragile part of any such design --- it needs log timestamps, connection
 identifiers, and assumptions about concurrency --- and nothing we measure

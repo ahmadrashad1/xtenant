@@ -1,0 +1,49 @@
+% The one thing a reader must take from the design: the two layers are
+% measured independently and joined on a key. Nothing correlates an HTTP
+% request with the SQL it happened to cause.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt,
+              minimum height=7mm},
+  lab/.style={font=\scriptsize, align=center},
+  arrow/.style={-{Latex[length=2mm]}, thick},
+]
+
+\node[box] (corpus) at (0,2.1) {captured corpus\\\scriptsize(one principal's requests)};
+\node[box] (lattice) at (0,0.9) {principal lattice\\\scriptsize(tenant, role, user)};
+
+\node[box, fill=black!4] (app) at (3.9,2.1)
+  {\textsc{app} probe\\\scriptsize replay as another principal};
+\node[box, fill=black!4] (db) at (3.9,0.9)
+  {\textsc{db} probe\\\scriptsize evaluate policy as the app's role};
+
+\node[box, fill=black!8] (oracle) at (7.6,1.5)
+  {four-cell\\oracle};
+\node[box] (verdict) at (7.6,0.1)
+  {\scriptsize\textsc{defended} $\cdot$ \textsc{latent}\\[-1pt]
+   \scriptsize\textsc{broken-feature} $\cdot$ \textsc{breach}};
+
+\draw[arrow] (corpus) -- (app);
+\draw[arrow] (lattice) -- (db);
+\draw[arrow] (lattice.east) -- ++(0.5,0) |- (app.west);
+\draw[arrow] (app) -- (oracle);
+\draw[arrow] (db) -- (oracle);
+\draw[arrow] (oracle) -- (verdict);
+
+\node[lab] at (5.9,1.95) {permit /\\denies};
+\node[lab] at (5.9,0.75) {permits /\\denies};
+\node[lab, anchor=west] at (6.3,2.75)
+  {joined on\\(resource, ordered pair)};
+
+\draw[dashed, black!50] (2.6,-0.35) -- (2.6,2.75);
+\node[lab, anchor=north] at (2.6,-0.4) {measured independently};
+
+\end{tikzpicture}
+\caption{The two enforcement layers are measured separately and joined on
+(resource, ordered principal pair). No step correlates an HTTP request with
+the SQL statements it caused: that correlation is the fragile part of such a
+design, and nothing measured here needs it.}
+\label{fig:architecture}
+\end{figure}

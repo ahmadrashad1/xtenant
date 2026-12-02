@@ -178,3 +178,18 @@ def test_paper_adjudicates_the_screens_false_positives():
     exclusions; a paper that reported them as weaknesses would be wrong."""
     text = TEX.read_text().lower()
     assert "false positive" in text or "false alarm" in text
+
+
+# --- Module 6, Task 6.1: the architecture figure ----------------------------
+
+def test_paper_includes_the_architecture_figure():
+    assert r"\input{figures/architecture}" in TEX.read_text()
+    assert (ROOT / "paper" / "figures" / "architecture.tex").exists()
+
+
+def test_architecture_figure_shows_the_join_not_a_correlation():
+    """The design decision a reader most needs to see: the layers are measured
+    independently and joined on a key, never correlated through logs."""
+    text = (ROOT / "paper" / "figures" / "architecture.tex").read_text()
+    assert "resource" in text and "pair" in text
+    assert "tikzpicture" in text
