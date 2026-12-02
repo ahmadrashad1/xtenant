@@ -2877,6 +2877,47 @@
    "rls_incidental": [],
    "schema_paths": [],
    "tenant_paths": []
+  },
+  {
+   "full_name": "izhaorui/Zr.Admin.NET",
+   "stars": 1662,
+   "description": "\ud83c\udf89 ZR.Admin.NET \u2014\u2014 \u57fa\u4e8e .NET 8 + SqlSugar + Vue3 \u7684\u524d\u540e\u7aef\u5206\u79bb\u901a\u7528\u6743\u9650\u7ba1\u7406\u6846\u67b6\uff08RBAC\uff09\uff0c\u8de8\u5e73\u53f0\u3001\u5f00\u7bb1\u5373\u7528\u3002\u5185\u7f6e SaaS \u591a\u79df\u6237\uff08\u4e00\u79df\u6237\u4e00\u5e93\uff09\u3001\u53ef\u89c6\u5316\u5de5\u4f5c\u6d41\u5f15\u64ce\u3001\u4e00\u952e\u4ee3\u7801\u751f\u6210\u3001Quartz.NET \u4efb\u52a1\u8c03\u5ea6\u3001Redis \u7f13\u5b58\u3001SignalR \u5b9e\u65f6\u901a\u77e5\u3001\u63a5\u53e3\u9650\u6d41\u3001\u5168\u5c40\u5f02\u5e38\u5904\u7406\u3001\u6570\u636e\u6743\u9650\u8fc7\u6ee4\u4e0e\u52a8\u6001\u56fd\u9645\u5316\uff0c\u5e76\u96c6\u6210 AI \u52a9\u624b\u4e0e AI \u6cbb\u7406\u80fd\u529b\u3002\u4ee3\u7801\u7b80\u6d01\u6613\u61c2\u3001\u6613\u6269\u5c55\u3002",
+   "topics": [
+    "admin",
+    "ai",
+    "redis",
+    "rrbac",
+    "saas",
+    "sqlsugar",
+    "uniapp"
+   ],
+   "language": "C#",
+   "pushed_at": "2026-11-18T10:33:09Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "Finbuckle/Finbuckle.MultiTenant",
+   "stars": 1635,
+   "description": "MultiTenant is an open source multi-tenancy library for modern .NET created and maintained by Finbuckle LLC.",
+   "topics": [
+    "aspnetcore",
+    "dotnet",
+    "efcore",
+    "multi-tenant"
+   ],
+   "language": "C#",
+   "pushed_at": "2026-11-24T23:52:59Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
   }
  ]
 }
