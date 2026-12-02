@@ -1149,5 +1149,35 @@
   "tenant_column": [],
   "schema_per_tenant": [],
   "complete": true
+ },
+ "steedos/steedos-platform": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "lissy93/domain-locker": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "db/schema.sql",
+   "test/db/migrations.spec.ts"
+  ],
+  "complete": true
+ },
+ "meteroid-oss/meteroid": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "modules/web/web-app/lib/schemas/customers.ts",
+   "modules/meteroid/migrations/diesel/2025-03-01-165637_pgmq/up.sql"
+  ],
+  "complete": true
+ },
+ "spatie/laravel-multitenancy": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
  }
 }

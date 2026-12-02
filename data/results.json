@@ -2918,6 +2918,124 @@
    "rls_incidental": [],
    "schema_paths": [],
    "tenant_paths": []
+  },
+  {
+   "full_name": "steedos/steedos-platform",
+   "stars": 1589,
+   "description": "The AI-Native Infrastructure for Enterprise Apps. Powered by ObjectStack (ObjectQL, ObjectOS, Object UI). Turn Prompts into Enterprise Software.",
+   "topics": [
+    "airtable",
+    "amis",
+    "appsmith",
+    "bpm",
+    "budibase",
+    "chatgpt",
+    "clickpaas",
+    "erp",
+    "low-code",
+    "lowcode",
+    "mendix",
+    "moleculer",
+    "no-code",
+    "odoo",
+    "openapi",
+    "outsystems",
+    "paas",
+    "saas",
+    "salesforce",
+    "sap"
+   ],
+   "language": "TypeScript",
+   "pushed_at": "2026-12-02T06:47:18Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "lissy93/domain-locker",
+   "stars": 1574,
+   "description": "\ud83c\udf10 The all-in-one tool, for keeping track of your domain name portfolio. Got domain names? Get Domain Locker!",
+   "topics": [
+    "alternative-to",
+    "automation",
+    "dashboard",
+    "docker",
+    "domain-investment",
+    "domain-management",
+    "monitoring",
+    "saas",
+    "saas-application",
+    "self-hosted",
+    "status-page",
+    "web-security"
+   ],
+   "language": "TypeScript",
+   "pushed_at": "2026-11-30T21:47:27Z",
+   "reason": null,
+   "strategy": "B: schema-per-tenant (needs manual confirmation)",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [
+    "db/schema.sql"
+   ],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "meteroid-oss/meteroid",
+   "stars": 1378,
+   "description": "Open-source Pricing and Billing Infrastructure \ud83d\ude80 Subscription management, Invoicing, Pricing, Usage-based billing, Cost limiting, Grandfathering, Experiments, Revenue analytics & Actionable insights ",
+   "topics": [
+    "analytics",
+    "api",
+    "billing",
+    "clickhouse",
+    "invoicing",
+    "metering",
+    "modern-data-stack",
+    "payments",
+    "plg",
+    "pricing",
+    "revenue",
+    "rust",
+    "saas",
+    "self-hosted",
+    "stripe",
+    "subscriptions",
+    "typescript",
+    "usage-based-billing"
+   ],
+   "language": "Rust",
+   "pushed_at": "2026-12-02T09:52:53Z",
+   "reason": null,
+   "strategy": "B: schema-per-tenant (needs manual confirmation)",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [
+    "modules/web/web-app/lib/schemas/customers.ts",
+    "modules/meteroid/migrations/diesel/2025-03-01-165637_pgmq/up.sql"
+   ],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "spatie/laravel-multitenancy",
+   "stars": 1375,
+   "description": "Make your Laravel app usable by multiple tenants",
+   "topics": [
+    "laravel",
+    "multitenancy",
+    "php"
+   ],
+   "language": "PHP",
+   "pushed_at": "2026-12-01T14:23:40Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
   }
  ]
 }
