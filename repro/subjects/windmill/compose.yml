@@ -1,0 +1,47 @@
+# windmill, deployed for the field study (E5).
+#
+# The spec allows a subject to run only inside a disposable container with no
+# network egress. `internal: true` is how that is enforced here: a container on
+# an internal podman network cannot open an outbound connection -- a probe from
+# inside gets "Network is unreachable" -- while the one port we publish on the
+# loopback interface still reaches the subject, so the corpus can be captured.
+# Verified by tests/test_deploy.py::test_internal_network_blocks_egress.
+#
+# This file is the portable, documented form. `tools/deploy_subject.py` runs
+# the same topology through `podman run` directly, because the compose provider
+# is not available on every host.
+networks:
+  subject:
+    internal: true
+
+services:
+  db:
+    image: docker.io/library/postgres:17
+    networks: [subject]
+    environment:
+      POSTGRES_PASSWORD: xtenant
+      POSTGRES_DB: windmill
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 30
+
+  server:
+    image: ghcr.io/windmill-labs/windmill:main
+    networks: [subject]
+    depends_on: [db]
+    environment:
+      DATABASE_URL: postgres://postgres:xtenant@db/windmill?sslmode=disable
+      MODE: server
+      BASE_URL: http://127.0.0.1:58000
+    ports:
+      - "127.0.0.1:58000:8000"
+
+  worker:
+    image: ghcr.io/windmill-labs/windmill:main
+    networks: [subject]
+    depends_on: [db]
+    environment:
+      DATABASE_URL: postgres://postgres:xtenant@db/windmill?sslmode=disable
+      MODE: worker
+      WORKER_GROUP: default

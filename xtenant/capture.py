@@ -18,6 +18,48 @@ import pathlib
 from dataclasses import asdict, dataclass, field
 
 
+class CaptureError(RuntimeError):
+    """Raised when a corpus cannot support a measurement."""
+
+
+#: Path fragments that mark a response as an unauthenticated redirect.
+LOGIN_MARKERS = ("/login", "/signin", "/sign-in", "/auth/", "/sso")
+
+
+@dataclass(frozen=True)
+class CaptureReport:
+    """What a capture saw, so a useless corpus fails rather than measures."""
+
+    requests: int
+    authenticated_responses: int
+    redirects_to_login: int
+
+
+def summarise_capture(responses: list[tuple[int, str]]) -> CaptureReport:
+    """Summarise a capture, refusing one that never authenticated.
+
+    A corpus of login redirects produces a measurement in which the
+    application denies every cross-tenant request -- which is exactly the
+    result this work argues for, arrived at by accident. Refusing it is the
+    difference between evidence and confirmation bias.
+    """
+    if not responses:
+        raise CaptureError("no responses captured: nothing to measure")
+    authenticated = sum(
+        1 for status, path in responses
+        if status < 400 and not any(m in path.lower() for m in LOGIN_MARKERS))
+    redirects = sum(
+        1 for status, path in responses
+        if 300 <= status < 400 and any(m in path.lower() for m in LOGIN_MARKERS))
+    if authenticated == 0:
+        raise CaptureError(
+            f"no authenticated responses in {len(responses)} captured: "
+            f"{redirects} were redirects to a login page")
+    return CaptureReport(requests=len(responses),
+                         authenticated_responses=authenticated,
+                         redirects_to_login=redirects)
+
+
 @dataclass(frozen=True)
 class Request:
     """One request, as captured under some principal's session."""
@@ -102,10 +144,16 @@ def record_corpus(base_url: str, adapter, principal, resources: list[str],
                 body=request.post_data,
                 principal_id=principal.id, resource=resource))
 
+        seen: list[tuple[int, str]] = []
+        page.on("response",
+                lambda r: seen.append((r.status, r.url[len(base_url):])))
         page.on("request", on_request)
         for resource in resources:
             page.goto(f"{base_url}/{resource}", wait_until="networkidle")
         browser.close()
 
+    # Refuse before writing: a corpus that never authenticated must not be
+    # left on disk for a later run to pick up as if it were usable.
+    summarise_capture(seen)
     save_corpus(captured, out_path)
     return captured

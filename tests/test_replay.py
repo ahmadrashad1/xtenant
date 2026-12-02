@@ -101,3 +101,34 @@ def test_i10_sanitize_headers_drops_every_credential_bearing_header():
     from xtenant.capture import CREDENTIAL_HEADERS, sanitize_headers
     assert "authorization" in CREDENTIAL_HEADERS
     assert sanitize_headers({h: "x" for h in CREDENTIAL_HEADERS}) == {}
+
+
+# --- Module 3, Task 3.3: a corpus that never authenticated is not a corpus ---
+
+def test_capture_rejects_a_corpus_of_login_redirects():
+    """Review Focus 3: replaying login redirects yields 'the application
+    denied it' for every pair -- this paper's own thesis, manufactured."""
+    import pytest
+    from xtenant.capture import CaptureError, summarise_capture
+    with pytest.raises(CaptureError, match="authenticated"):
+        summarise_capture([(302, "/login"), (302, "/login?next=/api/doc")])
+
+
+def test_capture_accepts_a_corpus_with_authenticated_responses():
+    from xtenant.capture import summarise_capture
+    report = summarise_capture([(200, "/api/doc"), (302, "/login")])
+    assert report.authenticated_responses == 1
+    assert report.redirects_to_login == 1
+
+
+def test_capture_rejects_an_empty_corpus():
+    import pytest
+    from xtenant.capture import CaptureError, summarise_capture
+    with pytest.raises(CaptureError, match="no responses"):
+        summarise_capture([])
+
+
+def test_a_redirect_that_is_not_to_a_login_page_is_not_counted_as_one():
+    from xtenant.capture import summarise_capture
+    report = summarise_capture([(200, "/api/doc"), (302, "/api/doc/1")])
+    assert report.redirects_to_login == 0
