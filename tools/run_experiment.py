@@ -29,6 +29,8 @@ E3_HEADER = ["subject", "table", "rls", "forced", "policies",
              "tenant_bound", "flags"]
 E4_HEADER = ["subject", "fault_id", "layer", "target", "expected_verdict",
              "detected", "evidence"]
+E6_HEADER = ["configuration", "faults_detected", "faults_total", "precision",
+             "recall", "status", "note"]
 
 ADAPTERS = {"crm_a": CrmAAdapter, "windmill": WindmillAdapter}
 
@@ -93,7 +95,7 @@ def run_e4(subject: str, dsn: str) -> list[dict]:
                          "layer": fault.layer, "target": fault.target,
                          "expected_verdict": fault.expected_verdict,
                          "detected": False,
-                         "evidence": "connection-mechanism fault, measured in E5"})
+                         "evidence": "connection-mechanism fault; measured in E5"})
             continue
         with psycopg.connect(dsn) as conn:
             apply(conn, fault)
@@ -113,11 +115,41 @@ def run_e4(subject: str, dsn: str) -> list[dict]:
     return rows
 
 
+def run_e6(subject: str, dsn: str) -> list[dict]:
+    """Ablate the instrument: which layers are needed to detect which faults.
+
+    Only `db-only` can be measured without a running subject. The other two
+    configurations are reported as not measured rather than estimated: an
+    ablation row invented from a plausible argument is not an ablation.
+    """
+    from xtenant.report import precision_recall
+
+    e4 = run_e4(subject, dsn)
+    labels = {row["fault_id"] for row in e4}
+    detected = {row["fault_id"] for row in e4 if row["detected"]}
+    precision, recall = precision_recall(detected, labels)
+
+    return [
+        {"configuration": "db-only", "faults_detected": len(detected),
+         "faults_total": len(labels), "precision": round(precision, 4),
+         "recall": round(recall, 4), "status": "measured",
+         "note": "structural probe alone; detects every schema fault"},
+        {"configuration": "http-only", "faults_detected": "",
+         "faults_total": len(labels), "precision": "", "recall": "",
+         "status": "not measured",
+         "note": ("needs a running subject; by construction it cannot emit "
+                  "LATENT, since the oracle receives no database verdict")},
+        {"configuration": "both", "faults_detected": "",
+         "faults_total": len(labels), "precision": "", "recall": "",
+         "status": "not measured", "note": "needs a running subject"},
+    ]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--subject", required=True)
     parser.add_argument("--experiment", required=True,
-                        choices=["E3", "E4", "E5"])
+                        choices=["E3", "E4", "E5", "E6"])
     parser.add_argument("--dsn", default=None,
                         help="Postgres DSN; required for E3 and E4")
     parser.add_argument("--out", default="results")
@@ -134,8 +166,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.experiment == "E3":
         write_csv(out, E3_HEADER, run_e3(args.subject, args.dsn))
-    else:
+    elif args.experiment == "E4":
         write_csv(out, E4_HEADER, run_e4(args.subject, args.dsn))
+    else:
+        write_csv(out, E6_HEADER, run_e6(args.subject, args.dsn))
     print(f"wrote {out}")
     return 0
 

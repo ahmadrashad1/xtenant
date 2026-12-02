@@ -1,0 +1,4 @@
+configuration,faults_detected,faults_total,precision,recall,status,note
+db-only,4,5,1.0,0.8,measured,structural probe alone; detects every schema fault
+http-only,,5,,,not measured,"needs a running subject; by construction it cannot emit LATENT, since the oracle receives no database verdict"
+both,,5,,,not measured,needs a running subject
