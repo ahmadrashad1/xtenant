@@ -20,12 +20,14 @@ Access Control (BTAC), and we measure it at both layers that can enforce it:
 the application, and the database. Measuring the database layer answers a
 question the state of the art states it cannot reach from outside, and exposes
 a class of exposure that is invisible over HTTP, where the application denies a
-request the database would have permitted. Applied to two production systems we
-find that one references the tenant in
-\result{e3.crm_a.tenant_bound} of \result{e3.crm_a.policies} database policies
-while the other does so in \result{e3.windmill.tenant_bound} of
-\result{e3.windmill.policies}, despite both enabling row-level security on
-\result{e3.windmill.rls_enabled} tables each. Neither uses forced row-level security on any table. The
+request the database would have permitted. Applied to three production systems we
+find a spectrum: one references the tenant in every one of its
+\result{e3.djangocrm.policies} database policies and forces row-level security
+on every table it protects, a second does so in \result{e3.crm_a.tenant_bound}
+of \result{e3.crm_a.policies}, and a third in
+\result{e3.windmill.tenant_bound} of \result{e3.windmill.policies} ---
+despite the latter two enabling row-level security on
+\result{e3.windmill.rls_enabled} tables each and forcing it on none.  The
 instrument and every measurement in this paper are at
 \url{https://github.com/ahmadrashad1/xtenant}.
 \end{abstract}
@@ -262,39 +264,68 @@ disposable database.
 reconstructed from each subject's own migrations.}
 \label{tab:e3}
 \centering
-\begin{tabular}{lrr}
+\begin{tabular}{lrrr}
 \toprule
- & windmill & commercial CRM \\
+ & windmill & CRM & Django-CRM \\
 \midrule
-Tables & \result{e3.windmill.tables} & \result{e3.crm_a.tables} \\
+Tables & \result{e3.windmill.tables} & \result{e3.crm_a.tables} &
+  \result{e3.djangocrm.tables} \\
 Row-level security enabled & \result{e3.windmill.rls_enabled} &
-  \result{e3.crm_a.rls_enabled} \\
-Forced row-level security & \result{e3.windmill.rls_forced} &
-  \result{e3.crm_a.rls_forced} \\
-Policies & \result{e3.windmill.policies} & \result{e3.crm_a.policies} \\
-Tenant-bound policies & \result{e3.windmill.tenant_bound} &
-  \result{e3.crm_a.tenant_bound} \\
-Tenant column, no policy binding it &
+  \result{e3.crm_a.rls_enabled} & \result{e3.djangocrm.rls_enabled} \\
+\textbf{Forced} & \result{e3.windmill.rls_forced} &
+  \result{e3.crm_a.rls_forced} & \result{e3.djangocrm.rls_forced} \\
+Policies & \result{e3.windmill.policies} & \result{e3.crm_a.policies} &
+  \result{e3.djangocrm.policies} \\
+Tenant-referencing & \result{e3.windmill.tenant_bound} &
+  \result{e3.crm_a.tenant_bound} & \result{e3.djangocrm.tenant_bound} \\
+Text-only measure & \result{e3.windmill.tenant_bound_text_only} &
+  \result{e3.crm_a.tenant_bound_text_only} &
+  \result{e3.djangocrm.tenant_bound_text_only} \\
+Tenant column, no binding policy &
   \result{e3.windmill.flag.tenant_column_no_tenant_bound_policy} &
-  \result{e3.crm_a.flag.tenant_column_no_tenant_bound_policy} \\
+  \result{e3.crm_a.flag.tenant_column_no_tenant_bound_policy} &
+  \result{e3.djangocrm.flag.tenant_column_no_tenant_bound_policy} \\
 Tenant column, no row-level security &
   \result{e3.windmill.flag.rls_absent_with_tenant_column} &
-  \result{e3.crm_a.flag.rls_absent_with_tenant_column} \\
-Row-level security, no policy &
-  \result{e3.windmill.flag.rls_enabled_no_policy} &
-  \result{e3.crm_a.flag.rls_enabled_no_policy} \\
+  \result{e3.crm_a.flag.rls_absent_with_tenant_column} &
+  \result{e3.djangocrm.flag.rls_absent_with_tenant_column} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Both subjects enable row-level security on the same number of tables ---
-\result{e3.windmill.rls_enabled} each --- and they are not comparable in what
-those policies do. The commercial CRM references the tenant in
-\result{e3.crm_a.tenant_bound} of \result{e3.crm_a.policies} policies.
-windmill does so in \result{e3.windmill.tenant_bound} of
-\result{e3.windmill.policies}, and as \S V records, inspecting those three
-shows the workspace serving as a lookup key rather than as an authorisation
-condition.
+The three subjects form a spectrum rather than a pair. Django-CRM references
+the tenant in \result{e3.djangocrm.tenant_bound} of
+\result{e3.djangocrm.policies} policies --- every one. The commercial CRM does
+so in \result{e3.crm_a.tenant_bound} of \result{e3.crm_a.policies}. windmill
+does so in \result{e3.windmill.tenant_bound} of \result{e3.windmill.policies},
+and as \S V records, inspecting those three shows the workspace serving as a
+lookup key rather than as an authorisation condition. The first two enable
+row-level security on \result{e3.windmill.rls_enabled} tables each and are
+still not comparable in what those policies do.
+
+That a subject which binds the tenant everywhere scores
+\result{e3.djangocrm.tenant_bound} of \result{e3.djangocrm.policies} is
+evidence the measure does not systematically under-count: it separates three
+designs rather than returning a low number everywhere.
+
+\textbf{Forced row-level security is a distribution, not an absence.}
+Django-CRM forces it on every one of the
+\result{e3.djangocrm.rls_forced} tables it protects; the other two force it
+nowhere. Without `FORCE`, a connection owning the tables bypasses every
+policy, so this is the difference between a policy that constrains the
+application's own role and one that constrains anything.
+
+\textbf{On the best-enforced subject, every finding the screen produced was a
+false positive.} The audit flags
+\result{e3.djangocrm.flag.rls_absent_with_tenant_column} Django-CRM tables as
+carrying a tenant column with no row-level security. All of them are deliberate
+exclusions documented in the subject's own source: five are auth-bootstrap
+tables looked up before any tenant context exists, so a policy reading that
+context could not match; the sixth is a platform-level audit ledger whose
+tenant column is nullable by design, filtered in application code, with a named
+regression test guarding its readers. The same file records that this table had
+been misread that way before. We report the rate rather than the tables,
+because the finding is about our screen and not about this subject.
 
 The explanation is structural rather than accidental. windmill's policies key
 on user, group and folder, read from session settings, and \emph{no session

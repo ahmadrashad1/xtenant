@@ -151,3 +151,30 @@ def test_every_cited_key_exists_in_the_bibliography():
         cited.update(k.strip() for k in group.split(","))
     defined = set(re.findall(r"@\w+\{([^,\s]+)\s*,", BIB.read_text()))
     assert cited <= defined, f"undefined keys: {sorted(cited - defined)}"
+
+
+# --- Module 2: the three-subject comparison ---------------------------------
+
+def table_text(label: str, tex_path) -> str:
+    text = pathlib.Path(tex_path).read_text()
+    start = text.index(f"\\label{{{label}}}")
+    return text[start:start + text[start:].index("\\end{table}")]
+
+
+def test_e3_table_has_a_column_per_subject():
+    table = table_text("tab:e3", TEX)
+    for key in ("e3.windmill.", "e3.crm_a.", "e3.djangocrm."):
+        assert key in table, key
+
+
+def test_paper_states_that_force_is_a_distribution():
+    text = TEX.read_text().lower()
+    assert "forced row-level security" in text
+    assert "distribution" in text
+
+
+def test_paper_adjudicates_the_screens_false_positives():
+    """The six flags on the best-enforced subject are all deliberate
+    exclusions; a paper that reported them as weaknesses would be wrong."""
+    text = TEX.read_text().lower()
+    assert "false positive" in text or "false alarm" in text
