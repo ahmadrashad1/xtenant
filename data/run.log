@@ -1,0 +1,65 @@
+Phase 1: discovery
+    16  topic:multi-tenant stars:>=1000 pushed:>=2026-06-02 archived:false fork:false is:public
+     8  topic:multitenancy stars:>=1000 pushed:>=2026-06-02 archived:false fork:false is:public
+     2  topic:multitenant stars:>=1000 pushed:>=2026-06-02 archived:false fork:false is:public
+    44  topic:saas stars:>=1000 pushed:>=2026-06-02 archived:false fork:false is:public
+    20  "multi-tenant" in:description stars:>=1000 pushed:>=2026-06-02 archived:false fork:false is:public
+    14  "multi-tenancy" in:description stars:>=1000 pushed:>=2026-06-02 archived:false fork:false is:public
+    20  "multi tenant" in:description stars:>=1000 pushed:>=2026-06-02 archived:false fork:false is:public
+   103  "multi-tenant" in:readme stars:>=5000 pushed:>=2026-06-02 archived:false fork:false is:public
+  182 distinct repositories
+Phase 2: screening
+  kept 124, dropped 58
+Phase 3: probing 124 repositories (~40 min)
+[1/124] [2/124] [3/124] [4/124] [5/124] [6/124] [7/124] [8/124] [9/124] [10/124] [11/124] [12/124] [13/124] [14/124] [15/124] [16/124] [17/124] [18/124] [19/124] [20/124]   probing teng-lin/notebooklm-py
+[21/124]   probing RyanCodrai/turbovec
+[22/124]   probing kubesphere/kubesphere
+[23/124]   probing ConardLi/garden-skills
+[24/124]   probing zitadel/zitadel
+[25/124]   probing corsairdev/corsair
+[26/124]   probing apache/pulsar
+[27/124]   probing logto-io/logto
+[28/124]   probing coturn/coturn
+[29/124]   probing abpframework/abp
+[30/124]   probing CopilotKit/OpenBot
+[31/124]   probing OpenByteInc/QuantDinger
+[32/124]   probing NangoHQ/nango
+[33/124]   probing openreplay/openreplay
+[34/124]   probing abraunegg/onedrive
+[35/124]   probing citusdata/citus
+[36/124]   probing 255kb/stack-on-a-budget
+[37/124]   probing meshery/meshery
+[38/124]   probing loft-sh/vcluster
+    waiting 10s (error connecting to api.github.com
+check your internet connection or h)
+    waiting 20s (error connecting to api.github.com
+check your internet connection or h)
+    waiting 30s (error connecting to api.github.com
+check your internet connection or h)
+    waiting 40s (error connecting to api.github.com
+check your internet connection or h)
+[39/124]   probing wandb/wandb
+[40/124]   probing frappe/frappe
+[41/124]   probing Jakeschincariol/replica-skill
+[42/124]   probing pinchtab/pinchtab
+[43/124]   probing stakater/Reloader
+[44/124]   probing instantdb/instant
+[45/124]   probing FalkorDB/FalkorDB
+[46/124]   probing HeyPuter/everything
+[47/124]   probing etcd-io/bbolt
+[48/124]   probing wealthfolio/wealthfolio
+[49/124]   probing bitnami/sealed-secrets
+[50/124]   probing ariga/atlas
+[51/124]   probing aimeos/aimeos-laravel
+[52/124]   probing hatchet-dev/hatchet
+[53/124]   probing plastic-labs/honcho
+[54/124]   probing nomi-sec/PoC-in-GitHub
+[55/124]   probing OrchardCMS/OrchardCore
+[56/124]   probing webiny/webiny-js
+[57/124]   probing anomalyco/openauth
+[58/124]   probing ZSeven-W/openpencil
+[59/124]   probing XuehaiPan/nvitop
+[60/124]   probing uditgoenka/autoresearch
+[61/124]   probing outsourc-e/hermes-workspace
+[62/124]   probing loopx-project/loopx
+[63/124]   probing vercel/platforms
