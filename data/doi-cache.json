@@ -1,0 +1,37 @@
+{
+ "10.1007/978-981-92-3423-3_50": {
+  "container": "Lecture Notes in Computer Science",
+  "doi": "10.1007/978-981-92-3423-3_50",
+  "title": "BACHunter: An Automated Fuzzing Framework for Discovering Broken Access Control Vulnerabilities in Java Web Applications",
+  "type": "book-chapter",
+  "year": 2026
+ },
+ "10.1007/s42979-022-01271-1": {
+  "container": "SN Computer Science",
+  "doi": "10.1007/s42979-022-01271-1",
+  "title": "Automating the Detection of Access Control Vulnerabilities in Web Applications",
+  "type": "journal-article",
+  "year": 2022
+ },
+ "10.1145/3133956.3134089": {
+  "container": "Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security",
+  "doi": "10.1145/3133956.3134089",
+  "title": "AUTHSCOPE",
+  "type": "proceedings-article",
+  "year": 2017
+ },
+ "10.1145/3719027.3744825": {
+  "container": "Proceedings of the 2025 ACM SIGSAC Conference on Computer and Communications Security",
+  "doi": "10.1145/3719027.3744825",
+  "title": "BACScan: Automatic Black-Box Detection of Broken-Access-Control Vulnerabilities in Web Applications",
+  "type": "proceedings-article",
+  "year": 2025
+ },
+ "10.5220/0010300102040216": {
+  "container": "Proceedings of the 7th International Conference on Information Systems Security and Privacy",
+  "doi": "10.5220/0010300102040216",
+  "title": "Automated Black Box Detection of HTTP GET Request-based Access Control Vulnerabilities in Web Applications",
+  "type": "proceedings-article",
+  "year": 2021
+ }
+}
