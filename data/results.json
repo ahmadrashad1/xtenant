@@ -3128,6 +3128,157 @@
    "rls_incidental": [],
    "schema_paths": [],
    "tenant_paths": []
+  },
+  {
+   "full_name": "helicalinsight/helicalinsight",
+   "stars": 1113,
+   "description": "Free, open source BI platform with AI conversational analytics (BYO-LLM), pixel-perfect paginated reports, interactive dashboards, SSO, embedding, multi-tenancy & row-level security. Every feature free in Community Edition. Self-hosted, Docker-ready",
+   "topics": [
+    "agentic-bi",
+    "ai-analytics",
+    "bi-tools",
+    "birt",
+    "business-analytics",
+    "business-inteligence",
+    "dashboards",
+    "data-anlaytics",
+    "data-visualisation",
+    "embedded-analytics",
+    "jasperreports",
+    "lightdash",
+    "metabase",
+    "multi-tenancy",
+    "open-source",
+    "pentaho",
+    "row-level-security",
+    "self-hosted",
+    "sso",
+    "superset"
+   ],
+   "language": "JavaScript",
+   "pushed_at": "2026-11-26T06:01:49Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "madong-code/madong-admin-saas",
+   "stars": 1107,
+   "description": "Standard multi-tenant SaaS admin backend library based on PHP Webman, built-in tenant isolation, RBAC permission, CRUD generator and workflow engine, paired with Vue3 Vben frontend.",
+   "topics": [
+    "admin",
+    "apache2",
+    "backend",
+    "crud",
+    "madong",
+    "multi-tenant",
+    "open-source",
+    "php",
+    "rbac",
+    "saas",
+    "tenant-isolation",
+    "vben",
+    "vue3",
+    "webman"
+   ],
+   "language": "PHP",
+   "pushed_at": "2026-11-25T03:00:54Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "fusionpbx/fusionpbx",
+   "stars": 1101,
+   "description": "Official FusionPBX - A full-featured domain based multi-tenant PBX and voice switch for FreeSwitch.",
+   "topics": [],
+   "language": "PHP",
+   "pushed_at": "2026-12-01T22:19:51Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "pgplex/pgschema",
+   "stars": 1095,
+   "description": "Terraform-style, declarative Postgres schema migration. Agent friendly.",
+   "topics": [
+    "cicd",
+    "cli",
+    "ddl",
+    "devops",
+    "gitops",
+    "multi-tenant",
+    "postgres",
+    "postgresql",
+    "schema",
+    "schema-change",
+    "schema-diff",
+    "schema-migration",
+    "schema-migrations",
+    "terraform"
+   ],
+   "language": "Go",
+   "pushed_at": "2026-12-02T07:39:15Z",
+   "reason": null,
+   "strategy": "A: database-enforced (RLS)",
+   "rls_paths": [
+    "ir/queries/queries.sql",
+    "testdata/dump/employee/raw.sql",
+    "testdata/diff/migrate/v5/new.sql",
+    "testdata/dump/tenant/tenant.sql",
+    "testdata/dump/tenant/pgschema.sql",
+    "testdata/include/expected_full_schema.sql",
+    "testdata/dump/employee/pgschema.sql",
+    "testdata/dump/employee/pgdump.sql",
+    "ir/queries/queries.sql.go"
+   ],
+   "rls_incidental": [
+    "internal/diff/policy.go",
+    "README.md",
+    "docs/syntax/create_policy.mdx",
+    "ir/ir.go",
+    "internal/diff/table.go"
+   ],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "niledatabase/niledatabase",
+   "stars": 1089,
+   "description": "PostgreSQL reengineered for multi-tenant apps",
+   "topics": [
+    "authentication",
+    "multiregion",
+    "multitenant",
+    "postgresql",
+    "saas",
+    "serverless",
+    "vector"
+   ],
+   "language": "MDX",
+   "pushed_at": "2026-12-02T00:14:35Z",
+   "reason": null,
+   "strategy": "A: database-enforced (RLS)",
+   "rls_paths": [
+    "examples/quickstart/prisma/prisma/schema.prisma"
+   ],
+   "rls_incidental": [
+    "www/app/_components/Virtualization/index.tsx",
+    "www/app/blog/2022-07-26-multi-tenant-rls.mdx",
+    "www/app/docs/tenant-virtualization/tenant-isolation.mdx"
+   ],
+   "schema_paths": [],
+   "tenant_paths": []
   }
  ]
 }

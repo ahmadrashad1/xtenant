@@ -1205,5 +1205,74 @@
    "trunk/sqltoy-orm-core/src/test/java/org/sagacity/sqltoy/dialect/PageOptimizeUtilsNamespaceTest.java"
   ],
   "complete": true
+ },
+ "helicalinsight/helicalinsight": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "scripts/setup-test-env.sh",
+   "scripts/setup-test-env.ps1"
+  ],
+  "complete": true
+ },
+ "madong-code/madong-admin-saas": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "fusionpbx/fusionpbx": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "pgplex/pgschema": {
+  "rls": [
+   "internal/diff/policy.go",
+   "README.md",
+   "docs/syntax/create_policy.mdx",
+   "ir/ir.go",
+   "internal/diff/table.go",
+   "docs/cli/dump.mdx",
+   "internal/diff/diff.go",
+   "ir/queries/queries.sql",
+   "cmd/plan/role_integration_test.go",
+   "cmd/issue_449_integration_test.go",
+   "cmd/dump/partition_index_integration_test.go",
+   "ir/queries/extension_members_test.go",
+   "cmd/dump/multifile_integration_test.go",
+   "testdata/diff/migrate/v5/plan.txt",
+   "testdata/diff/create_policy/force_rls/plan.txt",
+   "testdata/diff/create_policy/add_policy/plan.txt",
+   "testdata/diff/create_policy/enable_rls/plan.txt",
+   "testdata/dump/employee/raw.sql",
+   "testdata/diff/create_policy/disable_rls/plan.txt",
+   "testdata/diff/create_policy/remove_force_rls/plan.txt",
+   "testdata/diff/create_policy/enable_rls_partitioned/plan.txt",
+   "testdata/diff/migrate/v5/new.sql",
+   "testdata/dump/tenant/tenant.sql",
+   "testdata/dump/tenant/pgschema.sql",
+   "testdata/diff/dependency/issue_373_policy_references_other_table/plan.txt",
+   "testdata/include/expected_full_schema.sql",
+   "testdata/diff/create_table/issue_653_partition_default_function_chain/plan.txt",
+   "testdata/dump/employee/pgschema.sql",
+   "testdata/dump/employee/pgdump.sql",
+   "ir/queries/queries.sql.go"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "niledatabase/niledatabase": {
+  "rls": [
+   "www/app/_components/Virtualization/index.tsx",
+   "www/app/blog/2022-07-26-multi-tenant-rls.mdx",
+   "examples/quickstart/prisma/prisma/schema.prisma",
+   "www/app/docs/tenant-virtualization/tenant-isolation.mdx"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
  }
 }
