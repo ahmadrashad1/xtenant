@@ -26,7 +26,7 @@ from xtenant.report import write_csv  # noqa: E402
 from xtenant.schema_audit import audit  # noqa: E402
 
 E3_HEADER = ["subject", "table", "rls", "forced", "policies",
-             "tenant_bound", "flags"]
+             "tenant_bound", "tenant_bound_text_only", "flags"]
 E4_HEADER = ["subject", "fault_id", "layer", "target", "expected_verdict",
              "detected", "evidence"]
 E6_HEADER = ["configuration", "faults_detected", "faults_total", "precision",
@@ -69,11 +69,15 @@ def _conn_factory(dsn: str):
 
 
 def run_e3(subject: str, dsn: str) -> list[dict]:
+    """Audit twice: resolving functions, and text-only, to measure the gap."""
     with psycopg.connect(dsn) as conn:
         report = audit(conn)
+        text_only = audit(conn, resolve_functions=False)
+    bound_text_only = {t.table: t.tenant_bound_policies for t in text_only.tables}
     return [{"subject": subject, "table": t.table, "rls": t.rls_enabled,
              "forced": t.rls_forced, "policies": t.policy_count,
              "tenant_bound": t.tenant_bound_policies,
+             "tenant_bound_text_only": bound_text_only.get(t.table, 0),
              "flags": ";".join(t.flags)} for t in report.tables]
 
 
