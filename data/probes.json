@@ -1,0 +1,667 @@
+{
+ "ripienaar/free-for-dev": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "BerriAI/litellm": {
+  "rls": [
+   "tests/integration/database/migrations/test_request_log_indexes.py"
+  ],
+  "tenant_column": [
+   "litellm/types/litellm_params.py",
+   "litellm/types/router.py",
+   "tests/unit/types/test_litellm_params.py",
+   "tests/unit/proxy/auth/test_auth_utils.py"
+  ],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "meilisearch/meilisearch": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "DeusData/codebase-memory-mcp": {
+  "rls": [
+   "tools/tree-sitter-sql/grammar/statements/alter.js",
+   "tools/tree-sitter-sql/grammar/statements/create.js"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "OpenBMB/VoxCPM": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "Tencent/WeKnora": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "internal/application/repository/knowledge_replace_postgres_test.go",
+   "internal/application/repository/user_status_test.go",
+   "internal/application/service/memory/vector_postgres_test.go",
+   "internal/application/service/memory/postgres_consistency_test.go",
+   "internal/application/repository/task_queue_knowledge_claim_test.go",
+   "internal/application/repository/memory_admin_postgres_test.go",
+   "internal/application/service/document_progress_test.go",
+   "internal/application/repository/wiki_page_links_test.go",
+   "internal/application/repository/knowledge_finalize_attempt_test.go",
+   "internal/application/service/wiki_page_backlinks_test.go",
+   "internal/application/repository/retriever/postgres/keyword_score_integration_test.go",
+   "internal/application/repository/retriever/postgres/keyword_retrieval_integration_test.go",
+   "internal/application/repository/wiki_page_write_snapshot_test.go"
+  ],
+  "complete": true
+ },
+ "firecracker-microvm/firecracker": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "block/buzz": {
+  "rls": [
+   "docs/multi-tenant-relay.md"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "crates/buzz-db/src/store/read_state.rs",
+   "crates/buzz-workflow/src/lib.rs",
+   "crates/buzz-db/src/store/partition.rs",
+   "scripts/cutover/1321_backfill_default_community.sql",
+   "crates/buzz-relay/src/handlers/auth.rs",
+   "crates/buzz-push-gateway/src/postgres.rs",
+   "crates/buzz-db/src/runtime/migration.rs",
+   "crates/buzz-relay/src/handlers/ingest.rs",
+   "crates/buzz-db/src/store/media_plan_fixture.sql",
+   "benchmarks/harbor-buzz-orchestra/testbed/sql/benchmark_schema.sql",
+   "crates/buzz-push-gateway/src/postgres/bootstrap_tests.rs",
+   "scripts/start-isolated-test-relay.sh",
+   "crates/buzz-relay/src/test_support.rs",
+   "crates/buzz-db/src/test_support.rs",
+   "crates/buzz-admin/tests/postgres_user_inventory.rs",
+   "crates/buzz-db/src/store/user_deletion/inventory_postgres_tests.rs",
+   "crates/buzz-search/tests/postgres_opensearch_search.rs",
+   "crates/buzz-db/src/store/membership_snapshot/postgres_tests.rs"
+  ],
+  "complete": true
+ },
+ "agentscope-ai/agentscope": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "vxcontrol/pentagi": {
+  "rls": [],
+  "tenant_column": [
+   "backend/pkg/config/config.go",
+   "README.md",
+   "backend/docs/config.md",
+   ".env.example",
+   "backend/cmd/installer/wizard/locale/locale.go",
+   "docker-compose.yml",
+   "backend/cmd/installer/wizard/controller/controller.go",
+   "backend/pkg/config/config_test.go"
+  ],
+  "schema_per_tenant": [
+   "backend/pkg/database/tenant.go",
+   "backend/docs/config.md",
+   "backend/pkg/database/fixtures_test.go",
+   "backend/pkg/database/renumbered_migrations_live_test.go",
+   "backend/pkg/timezone/catalog_live_test.go",
+   "backend/migrations/migrations_live_test.go",
+   "backend/pkg/database/knowledge/vectorstore/vectorstore_live_test.go"
+  ],
+  "complete": true
+ },
+ "floci-io/floci": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "docs/services/athena.md",
+   "docs/services/emr.md",
+   "src/main/resources/dsql/bootstrap.sql",
+   "src/main/resources/redshift/bootstrap-catalog.sql",
+   "src/main/java/io/floci/aws/services/athena/GlueViewDdlBuilder.java",
+   "src/main/java/io/floci/aws/services/dsql/dataplane/DsqlStatements.java",
+   "src/main/java/io/floci/aws/services/redshiftdata/RedshiftZeroEtlWriter.java",
+   "src/main/java/io/floci/aws/services/redshift/container/RedshiftContainerManager.java",
+   "src/main/java/io/floci/aws/services/redshift/spectrum/SpectrumQueryPreparation.java",
+   "src/test/java/io/floci/aws/services/athena/GlueViewDdlBuilderTest.java",
+   "src/test/java/io/floci/aws/services/dsql/dataplane/DsqlBootstrapTest.java",
+   "src/test/java/io/floci/aws/services/dsql/dataplane/DsqlRoleNamesTest.java",
+   "src/test/java/io/floci/aws/services/emr/EmrTrinoNightlyIntegrationTest.java",
+   "src/test/java/io/floci/aws/services/rds/RdsZeroEtlInitialLoadDockerNightlyIntegrationTest.java",
+   "src/test/java/io/floci/aws/services/dsql/DsqlDataPlaneIntegrationTest.java",
+   "src/test/java/io/floci/aws/services/glue/GlueRedshiftCrawlerDockerNightlyIntegrationTest.java",
+   "src/test/java/io/floci/aws/services/redshift/spectrum/SpectrumMskSchemaPreparationTest.java",
+   "src/test/java/io/floci/aws/services/redshift/spectrum/SpectrumKinesisSchemaPreparationTest.java",
+   "src/test/java/io/floci/aws/services/dsql/dataplane/ExternalDsqlBackendIntegrationTest.java",
+   "src/test/java/io/floci/aws/services/rds/proxy/RdsPostgresIamRoleDockerNightlyIntegrationTest.java",
+   "src/test/java/io/floci/aws/services/redshift/RedshiftExternalFunctionDockerNightlyIntegrationTest.java",
+   "src/test/java/io/floci/aws/services/rds/proxy/RdsPostgresStartupParametersDockerNightlyIntegrationTest.java"
+  ],
+  "complete": true
+ },
+ "better-auth/better-auth": {
+  "rls": [
+   "docs/content/docs/guides/supabase-migration-guide.mdx",
+   "docs/content/blogs/0-supabase-auth-to-planetscale-migration.mdx"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "packages/cli/CHANGELOG.md",
+   "packages/drizzle-adapter/CHANGELOG.md",
+   "docs/content/docs/concepts/cli.mdx",
+   "docs/content/docs/adapters/postgresql.mdx",
+   "e2e/adapter/test/kysely-adapter/adapter.kysely.pg.test.ts",
+   "e2e/adapter/test/drizzle-adapter/adapter.drizzle.pg.test.ts",
+   "packages/kysely-adapter/src/schema-check.test.ts",
+   "e2e/adapter/test/kysely-adapter/adapter.kysely.custom-schema-pg.test.ts",
+   "e2e/adapter/test/drizzle-v2-relations-adapter/adapter.drizzle.pg.test.ts",
+   "packages/better-auth/src/db/get-migration-schema.test.ts",
+   "packages/better-auth/src/test-utils/test-instance.ts",
+   "packages/better-auth/src/db/get-migration.test.ts",
+   "packages/better-auth/src/db/get-migration-unsafe-change.test.ts",
+   "e2e/adapter/test/drizzle-adapter/adapter.drizzle.string-dates.test.ts",
+   "e2e/adapter/test/kysely-adapter/adapter.kysely.mssql.test.ts",
+   "e2e/adapter/test/kysely-adapter/adapter.kysely.guarded-write.pg.test.ts",
+   "e2e/adapter/test/drizzle-adapter/adapter.drizzle.pg.increment-one-contention.test.ts",
+   "e2e/adapter/test/drizzle-v2-relations-adapter/adapter.drizzle.pg.increment-one-contention.test.ts"
+  ],
+  "complete": true
+ },
+ "grafana/loki": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "gastownhall/beads": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "cmd/bd/doctor/dolt.go",
+   "cmd/bd/doctor/server.go",
+   "internal/httpclient/encode/ledger.go",
+   "internal/tracker/testmain_test.go",
+   "cmd/bd/doctor/dolt_e2e_test.go",
+   "cmd/bd/embedded_init_template_test.go",
+   "cmd/bd/doctor/fix_gate_assess_dolt_test.go",
+   "internal/storage/dolt/git_remote_test.go"
+  ],
+  "complete": true
+ },
+ "bagisto/bagisto": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "emmabostian/developer-portfolios": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "typesense/typesense": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "krayin/laravel-crm": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "czlonkowski/n8n-mcp": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "src/services/n8n-validation.ts",
+   "tests/unit/mcp/handlers-n8n-manager.test.ts"
+  ],
+  "complete": true
+ },
+ "teng-lin/notebooklm-py": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "RyanCodrai/turbovec": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "kubesphere/kubesphere": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "ConardLi/garden-skills": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "zitadel/zitadel": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "internal/queue/migrate.go",
+   "backend/v3/storage/database/dialect/postgres/migration/migrations.go",
+   "cmd/setup/07/logstore.sql",
+   "cmd/setup/01_sql/adminapi.sql",
+   "cmd/initialise/sql/06_system.sql",
+   "cmd/setup/34/34_cache_schema.sql",
+   "cmd/initialise/sql/04_eventstore.sql",
+   "cmd/initialise/sql/05_projections.sql",
+   "cmd/setup/01_sql/auth.sql",
+   "internal/eventstore/handler/v2/state_set_postgres_test.go",
+   "internal/eventstore/handler/v2/init_postgres_test.go"
+  ],
+  "complete": true
+ },
+ "corsairdev/corsair": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "packages/freeagent/README.md",
+   "packages/statuscake/endpoints/types.ts",
+   "packages/quaderno/endpoints/types.ts",
+   "packages/fireberry/README.md",
+   "packages/taxjar/endpoints/types.ts",
+   "packages/leexi/endpoints.test.ts",
+   "packages/corsair/tests/postgres-js-database.test.ts",
+   "packages/xero/schema.test.ts",
+   "packages/gigasheet/schema.test.ts",
+   "packages/statuscake/endpoints.test.ts"
+  ],
+  "complete": true
+ },
+ "apache/pulsar": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "pulsar-broker/src/main/java/org/apache/pulsar/broker/service/schema/SchemaRegistryService.java",
+   "pulsar-broker/src/main/java/org/apache/pulsar/broker/service/schema/BookkeeperSchemaStorage.java",
+   "pulsar-broker/src/test/java/org/apache/pulsar/schema/SchemaOwnBrokerTest.java",
+   "pulsar-broker/src/test/java/org/apache/pulsar/schema/SchemaTest.java"
+  ],
+  "complete": true
+ },
+ "logto-io/logto": {
+  "rls": [
+   "packages/core/src/middleware/koa-role-rls-error-handler.ts",
+   "packages/schemas/alterations/1.5.0-1684822341-init-domains.ts",
+   "packages/schemas/alterations/utils/1704934999-tables.ts",
+   "packages/schemas/alterations/1.13.0-1703229996-daily-token-usage.ts",
+   "packages/schemas/alterations/1.7.0-1688627407-daily-active-users.ts",
+   "packages/schemas/CHANGELOG.md",
+   "packages/schemas/alterations/1.0.0_rc.1-1675788753-multi-tenancy-rls.ts",
+   "packages/schemas/alterations/1.0.0-1678199795-add-verification-status-table.ts",
+   "packages/schemas/alterations/1.10.1-1697683802-add-sso-connectors-table.ts",
+   "packages/schemas/alterations/1.9.2-1694854226-init-sentinel.ts",
+   "packages/schemas/alterations/1.10.1-1698820410-add-user-sso-identities-table.ts",
+   "packages/schemas/alterations/1.13.0-1702978120-application-sign-in-experience-table.ts",
+   "packages/schemas/tables/_after_all.sql",
+   "packages/schemas/tables/_after_each.sql",
+   "packages/schemas/alterations/1.10.1-1696657546-organization-tables.ts",
+   "packages/schemas/alterations/1.13.0-1705288654-add-application-user-consent-organizations-table.ts",
+   "packages/schemas/alterations/1.13.0-1702372401-add-application-permissions-tables.ts"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "coturn/coturn": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "abpframework/abp": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "CopilotKit/OpenBot": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "OpenByteInc/QuantDinger": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "backend_api_python/tests/test_order_failure_stop.py",
+   "backend_api_python/tests/test_exit_retry_notifications.py",
+   "backend_api_python/tests/integration/check_agent_idempotency_postgres.py",
+   "backend_api_python/tests/integration/test_grid_submission_safety.py",
+   "backend_api_python/tests/integration/test_runtime_readiness.py",
+   "backend_api_python/tests/integration/check_alpaca_ownership_postgres.py",
+   "backend_api_python/tests/integration/test_referral_reward_flow_postgres.py",
+   "backend_api_python/tests/integration/check_agent_billing_postgres.py",
+   "backend_api_python/tests/integration/test_external_close_accounting.py",
+   "backend_api_python/tests/integration/test_grid_fill_accounting.py",
+   "backend_api_python/tests/integration/test_execution_projection_atomic.py"
+  ],
+  "complete": true
+ },
+ "NangoHQ/nango": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "packages/keystore/lib/db/migrate.ts",
+   "packages/server/lib/utils/migrate.ts",
+   "packages/fleet/lib/db/client.ts",
+   "packages/database/lib/index.ts",
+   "packages/scheduler/lib/db/client.ts",
+   "packages/migrations/lib/schemaMigrations.ts",
+   ".agents/skills/running-and-testing-locally/SKILL.md",
+   "packages/records/lib/stores/postgres/postgres.ts",
+   "packages/migrations/lib/partitions.integration.test.ts"
+  ],
+  "complete": true
+ },
+ "openreplay/openreplay": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "scripts/schema/db/init_dbs/postgresql/1.20.0/1.20.0.sql",
+   "scripts/schema/db/rollback_dbs/postgresql/1.23.0/1.23.0.sql",
+   "ee/scripts/schema/db/rollback_dbs/postgresql/1.23.0/1.23.0.sql",
+   "ee/scripts/schema/db/init_dbs/postgresql/1.20.0/1.20.0.sql",
+   "scripts/schema/db/init_dbs/postgresql/1.15.0/1.15.0.sql",
+   "ee/scripts/schema/db/init_dbs/postgresql/1.15.0/1.15.0.sql",
+   "scripts/schema/db/init_dbs/postgresql/init_schema.sql",
+   "ee/scripts/schema/db/init_dbs/postgresql/init_schema.sql",
+   "scripts/docker-compose/migration-files/init_pg_schema.sql",
+   "scripts/schema/db/init_dbs/postgresql/1.10.0/1.10.0.sql",
+   "ee/scripts/schema/db/init_dbs/postgresql/1.10.0/1.10.0.sql"
+  ],
+  "complete": true
+ },
+ "abraunegg/onedrive": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "citusdata/citus": {
+  "rls": [
+   "CHANGELOG.md",
+   "src/backend/distributed/commands/policy.c",
+   "src/backend/distributed/commands/table.c",
+   "src/backend/distributed/deparser/citus_ruleutils.c",
+   "src/backend/distributed/operations/node_protocol.c",
+   "src/backend/distributed/planner/relation_restriction_equivalence.c",
+   "src/test/regress/expected/citus_local_tables_ent.out",
+   "src/test/regress/sql/multi_real_time_transaction.sql",
+   "src/test/regress/sql/multi_alter_table_row_level_security.sql",
+   "src/test/regress/sql/columnar_alter.sql",
+   "src/test/regress/expected/multi_alter_table_row_level_security.out",
+   "src/test/regress/sql/pg15.sql",
+   "src/test/regress/expected/multi_alter_table_row_level_security_escape.out",
+   "src/test/regress/expected/pg13.out",
+   "src/test/regress/sql/multi_rls_join_distribution_key.sql",
+   "src/test/regress/spec/isolation_logical_replication_nonsu_nonbypassrls.spec",
+   "src/test/regress/expected/alter_table_single_shard_table.out",
+   "src/test/regress/expected/pg15.out",
+   "src/test/regress/expected/columnar_alter.out",
+   "src/test/regress/expected/pg17.out",
+   "src/test/regress/expected/multi_real_time_transaction.out",
+   "src/test/regress/expected/pg16.out",
+   "src/test/regress/expected/isolation_logical_replication_nonsu_nonbypassrls.out",
+   "src/test/regress/expected/multi_rls_join_distribution_key.out",
+   "src/test/regress/sql/citus_local_tables.sql",
+   "src/test/regress/expected/citus_aggregated_stats.out",
+   "src/test/regress/expected/generated_identity.out",
+   "src/test/regress/expected/citus_local_tables.out",
+   "src/test/regress/sql/citus_local_tables_ent.sql",
+   "src/test/regress/sql/create_single_shard_table.sql"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "255kb/stack-on-a-budget": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "meshery/meshery": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "server/models/pattern/jsonschema/json.go",
+   "docs/content/en/project/releases/v1.0.37.md",
+   "server/models/pattern/jsonschema/json_test.go",
+   "ui/components/MesheryCredentialComponent.test.tsx",
+   "server/models/events_persister_correlation_test.go"
+  ],
+  "complete": true
+ },
+ "loft-sh/vcluster": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "wandb/wandb": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "frappe/frappe": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "frappe/tests/test_db.py"
+  ],
+  "complete": true
+ },
+ "Jakeschincariol/replica-skill": {
+  "rls": [
+   "replica-backend/SKILL.md",
+   "replica-architect/SKILL.md"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "pinchtab/pinchtab": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "stakater/Reloader": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "instantdb/instant": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "client/www/app/docs/page.md",
+   "client/www/app/docs/start-vue/page.md",
+   "client/www/app/docs/start-tanstack/page.md",
+   "client/www/app/docs/start-svelte/page.md",
+   "client/www/app/docs/start-solidjs/page.md",
+   "server/src/instant/fixtures.clj"
+  ],
+  "complete": true
+ },
+ "FalkorDB/FalkorDB": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "HeyPuter/everything": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "etcd-io/bbolt": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "wealthfolio/wealthfolio": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "docs/architecture/cli-mcp-agent-access.md"
+  ],
+  "complete": true
+ },
+ "bitnami/sealed-secrets": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "ariga/atlas": {
+  "rls": [
+   "skills/atlas-postgres/references/security.md"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "sql/schema/migrate.go",
+   "skills/atlas-mssql/references/security.md",
+   "skills/atlas-spanner/references/hcl.md",
+   "sql/postgres/migrate.go",
+   "skills/atlas-operator/references/dev-database.md",
+   "skills/atlas-databricks/references/hcl.md",
+   "skills/atlas-spanner/references/dev-database.md",
+   "skills/atlas-spanner/references/objects.md",
+   "skills/atlas-redshift/references/dev-database.md",
+   "skills/atlas-databricks/references/objects.md",
+   "skills/atlas-databricks/references/dev-database.md",
+   "skills/atlas-postgres/references/dev-database.md",
+   "internal/integration/postgres_test.go",
+   "internal/integration/script_test.go",
+   "sql/postgres/migrate_test.go",
+   "internal/integration/integration_test.go",
+   "internal/integration/testdata/migrations/mysql/1_initial.sql",
+   "internal/integration/testdata/migrations/postgres/1_initial.sql"
+  ],
+  "complete": true
+ },
+ "aimeos/aimeos-laravel": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "hatchet-dev/hatchet": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "frontend/app/src/lib/sso/sso-schemas.ts",
+   "pkg/serverlessoperator/lease/leaser_postgres_test.go"
+  ],
+  "complete": true
+ },
+ "plastic-labs/honcho": {
+  "rls": [
+   "README.md",
+   "src/startup/tenant_isolation_validator.py",
+   "tests/integration/test_rls_isolation.py",
+   "tests/integration/test_tenant_partition_pruning.py",
+   "tests/startup/test_tenant_isolation_validator.py"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "src/utils/path_params.py",
+   "skills/property-repro/SKILL.md",
+   "migrations/env.py",
+   "src/crud/peer.py",
+   "src/crud/document.py",
+   "tests/alembic/conftest.py",
+   "tests/routes/test_validation_api.py"
+  ],
+  "complete": true
+ },
+ "nomi-sec/PoC-in-GitHub": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "OrchardCMS/OrchardCore": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "webiny/webiny-js": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "docs/.bruno/postgres/01-pure-postgres.md",
+   "packages/api-core/__tests__/security/apiKeys.graphql.test.ts"
+  ],
+  "complete": true
+ },
+ "anomalyco/openauth": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "ZSeven-W/openpencil": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "XuehaiPan/nvitop": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "uditgoenka/autoresearch": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "outsourc-e/hermes-workspace": {
+  "rls": [
+   "docs/hermesworld/name-reservations.sql"
+  ],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "loopx-project/loopx": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ }
+}

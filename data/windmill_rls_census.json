@@ -1,0 +1,5006 @@
+{
+ "repo": "windmill-labs/windmill",
+ "totals": {
+  "enable_rls": 41,
+  "disable_rls": 3,
+  "force_rls": 0,
+  "no_force_rls": 0,
+  "create_policy": 359,
+  "drop_policy": 84,
+  "alter_policy": 0,
+  "bypassrls": 1,
+  "security_invoker": 0,
+  "security_definer": 3,
+  "grant_role": 77,
+  "policies_parsed": 318,
+  "policies_constraining_workspace": 12,
+  "policies_using_true": 33,
+  "migrations_total": 737,
+  "migrations_touching_rls": 58,
+  "fetch_errors": 0
+ },
+ "errors": [],
+ "migrations": {
+  "20220123221903_first.up.sql": {
+   "enable_rls": 5,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 1,
+   "alter_policy": 0,
+   "bypassrls": 1,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 8,
+   "gucs": [
+    "current_setting('session.groups')",
+    "current_setting('session.is_admin')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "audit_log_see_own",
+     "table": "audit",
+     "command": "SELECT",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.is_admin",
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "audit",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_starter",
+     "table": "completed_job",
+     "command": "SELECT",
+     "roles": [],
+     "constrains_workspace": true,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_own",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "schedule",
+     "table": "audit",
+     "command": "INSERT",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_extra_perms_user",
+     "table": "usr_to_group",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": true,
+     "using_true": true,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups",
+     "table": "usr_to_group",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": true,
+     "using_true": true,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20220707094935_add_client_to_account.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 2,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.groups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_own",
+     "table": "account",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "account",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    }
+   ]
+  },
+  "20220802211304_capture.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 2,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.groups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_own",
+     "table": "capture",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "capture",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    }
+   ]
+  },
+  "20220903220634_audit_username.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 2,
+   "drop_policy": 2,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_own",
+     "table": "audit",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "schedule",
+     "table": "audit",
+     "command": "INSERT",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20221024225533_apps.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 2,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.groups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_own",
+     "table": "app",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "app",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    }
+   ]
+  },
+  "20221203080006_apps_2.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 0,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": []
+  },
+  "20221215101605_share_job_to_owner.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 4,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.groups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_own_path",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member_path",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_own_path",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member_path",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    }
+   ]
+  },
+  "20221219051235_folders_2.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 3,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_extra_perms_user",
+     "table": "folder",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups",
+     "table": "folder",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20230131143413_more_folders_privilege.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 2,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')"
+   ],
+   "policies": [
+    {
+     "name": "see_folder_extra_perms_user",
+     "table": "capture",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read",
+      "session.folders_write"
+     ]
+    }
+   ]
+  },
+  "20230131145602_more_folders_privilege_2.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')"
+   ],
+   "policies": [
+    {
+     "name": "see_folder_extra_perms_user",
+     "table": "account",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read",
+      "session.folders_write"
+     ]
+    }
+   ]
+  },
+  "20230327201258_add_granular_share_apps.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 2,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_extra_perms_user",
+     "table": "app",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups",
+     "table": "app",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20230507170410_raw_app.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 5,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_own",
+     "table": "raw_app",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "raw_app",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user",
+     "table": "raw_app",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups",
+     "table": "raw_app",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user",
+     "table": "raw_app",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read",
+      "session.folders_write"
+     ]
+    }
+   ]
+  },
+  "20230515131104_rls_raw_app.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 0,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": []
+  },
+  "20230527141935_remove_starter_policies.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 0,
+   "drop_policy": 1,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": []
+  },
+  "20240113112935_remove_account_perms.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 1,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 0,
+   "drop_policy": 3,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [],
+   "policies": []
+  },
+  "20240207211936_accept_missing_config_in_policies_2.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 10,
+   "drop_policy": 10,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.groups', true)",
+    "current_setting('session.user', true)"
+   ],
+   "policies": [
+    {
+     "name": "see_own_path",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member_path",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_own_path",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member_path",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20240213205957_audit_log_setting.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 1,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "see_own",
+     "table": "audit",
+     "command": "ALL",
+     "roles": [],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20240216100535_improve_policies.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 23,
+   "drop_policy": 23,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_folder_extra_perms_user",
+     "table": "capture",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read",
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "public.capture",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_member",
+     "table": "public.capture",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_own",
+     "table": "audit",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_own_path",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member_path",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "queue",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_own_path",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member_path",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "completed_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "schedule",
+     "table": "audit",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_extra_perms_user",
+     "table": "folder",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups",
+     "table": "folder",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user",
+     "table": "public.usr_to_group",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_extra_perms_groups",
+     "table": "public.usr_to_group",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    }
+   ]
+  },
+  "20240331125020_webhooks_audits.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": []
+  },
+  "20240415144144_tighten_delete_permissions.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 35,
+   "drop_policy": 33,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "folder",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "folder",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "folder",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "folder",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "folder",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "folder",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "folder",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "folder",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user",
+     "table": "folder",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "folder",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups",
+     "table": "folder",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "folder",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20240416175148_tighten_delete_perms2.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 1,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.folders_write')"
+   ],
+   "policies": []
+  },
+  "20240531202816_add_schedule_audit_log_rule.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": []
+  },
+  "20240917172503_job_routing.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 6,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "http_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "http_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "http_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "http_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "http_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "http_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20241002163207_add_websocket_triggers.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "websocket_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "websocket_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "websocket_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "websocket_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "websocket_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "websocket_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "websocket_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "websocket_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "websocket_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "websocket_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "websocket_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "websocket_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "websocket_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "websocket_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "websocket_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20241006144414_admin_policy.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": []
+  },
+  "20241112104946_kafka_triggers.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "kafka_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "kafka_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "kafka_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "kafka_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "kafka_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "kafka_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "kafka_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "kafka_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "kafka_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "kafka_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "kafka_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "kafka_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "kafka_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "kafka_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "kafka_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20241123152203_postgres_triggers.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "postgres_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "postgres_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "postgres_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "postgres_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "postgres_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "postgres_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "postgres_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "postgres_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "postgres_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "postgres_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "postgres_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "postgres_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "postgres_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "postgres_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "postgres_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20250102145420_more_captures.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 2,
+   "drop_policy": 3,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "see_from_allowed_runnables",
+     "table": "capture",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": true,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_from_allowed_runnables",
+     "table": "capture_config",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": true,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20250106164709_nats_triggers.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "nats_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "nats_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "nats_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "nats_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "nats_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "nats_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "nats_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "nats_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "nats_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "nats_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "nats_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "nats_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "nats_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "nats_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "nats_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20250116084044_fix_capture_policy.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 13,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "capture_config",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "capture_config",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "capture_config",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "capture_config",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "capture_config",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "capture_config",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "capture_config",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "capture",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "capture",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "capture",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "capture",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "capture",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "capture",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    }
+   ]
+  },
+  "20250130184358_sqs_trigger.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "sqs_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "sqs_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "sqs_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "sqs_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "sqs_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "sqs_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "sqs_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "sqs_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "sqs_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "sqs_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "sqs_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "sqs_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "sqs_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "sqs_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "sqs_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20250201124344_v2_job_runtime.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 1,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "v2_job_runtime",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20250201124345_v2_job_status.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 1,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "v2_job_status",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20250201124431_v2_job.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 6,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 1,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "see_folder_extra_perms_user",
+     "table": "v2_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_own_path",
+     "table": "v2_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_member_path",
+     "table": "v2_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_own",
+     "table": "v2_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_member",
+     "table": "v2_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "admin_policy",
+     "table": "v2_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20250205131518_see_own_fix_job.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 1,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "see_own",
+     "table": "v2_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20250205131519_windmill_admin_skip_bypassrls_on_v2_job.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 1,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "v2_job",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    }
+   ]
+  },
+  "20250207172929_mqtt_trigger.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "mqtt_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "mqtt_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "mqtt_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "mqtt_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "mqtt_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "mqtt_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "mqtt_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "mqtt_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "mqtt_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "mqtt_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "mqtt_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "mqtt_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "mqtt_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "mqtt_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "mqtt_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20250323135044_add-gcp-trigger-table.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "gcp_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "gcp_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "gcp_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "gcp_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "gcp_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "gcp_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "gcp_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "gcp_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "gcp_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "gcp_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "gcp_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "gcp_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "gcp_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "gcp_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "gcp_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20250905153025_add_email_triggers.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "email_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "email_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "email_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "email_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "email_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "email_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "email_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "email_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "email_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "email_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "email_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "email_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "email_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "email_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "email_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20250925105841_flow_conversations.up.sql": {
+   "enable_rls": 2,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 4,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 5,
+   "gucs": [
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "flow_conversation",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "admin_policy",
+     "table": "flow_conversation_message",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_own",
+     "table": "flow_conversation",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "flow_conversation_message",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    }
+   ]
+  },
+  "20251030104400_folder_group_permission_history.up.sql": {
+   "enable_rls": 2,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 8,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 4,
+   "gucs": [
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_all",
+     "table": "folder_permission_history",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "admin_all",
+     "table": "group_permission_history",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "allow_insert",
+     "table": "folder_permission_history",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_extra_perms_user",
+     "table": "folder_permission_history",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": true,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups",
+     "table": "folder_permission_history",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": true,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "allow_insert",
+     "table": "group_permission_history",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_extra_perms_user",
+     "table": "group_permission_history",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": true,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups",
+     "table": "group_permission_history",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": true,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20260125000000_v2_finalize.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 2,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 0,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": []
+  },
+  "20260206000000_consolidate_live_index_migrations.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 0,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": []
+  },
+  "20260207000001_concurrent_indexes_v2_job.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 0,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": []
+  },
+  "20260311100000_audit_partitioning.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 5,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "audit_partitioned",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_own",
+     "table": "audit_partitioned",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "schedule",
+     "table": "audit_partitioned",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "schedule_audit",
+     "table": "audit_partitioned",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "webhook",
+     "table": "audit_partitioned",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20260413160755_add_http_trigger_insert_delete_policies.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 8,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 1,
+   "gucs": [
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "http_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "http_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "http_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "http_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "http_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "http_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "http_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "http_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    }
+   ]
+  },
+  "20260420162905_add_azure_trigger.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "azure_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "azure_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "azure_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "azure_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "azure_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "azure_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "azure_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "azure_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "azure_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "azure_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "azure_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "azure_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "azure_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "azure_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "azure_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20260714230440_wrap_session_gucs_in_rls_policies.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 1,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [
+    "current_setting('session.*')"
+   ],
+   "policies": []
+  },
+  "20260721082249_add_amqp_trigger.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 15,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "amqp_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "amqp_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "amqp_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "amqp_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "amqp_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "amqp_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "amqp_trigger",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "amqp_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "amqp_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "amqp_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "amqp_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "amqp_trigger",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "amqp_trigger",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "amqp_trigger",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "amqp_trigger",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    }
+   ]
+  },
+  "20260807103416_resource_version.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 2,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 3,
+   "grant_role": 2,
+   "gucs": [
+    "current_setting('session.user', true)"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "resource_version",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_parent_resource",
+     "table": "resource_version",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": true,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20260812100659_ai_evals.up.sql": {
+   "enable_rls": 5,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 26,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 12,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.folders_write')",
+    "current_setting('session.groups')",
+    "current_setting('session.pgroups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "eval_dataset",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "admin_policy",
+     "table": "eval_case",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_folder_extra_perms_user_select",
+     "table": "eval_dataset",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_insert",
+     "table": "eval_dataset",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_update",
+     "table": "eval_dataset",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user_delete",
+     "table": "eval_dataset",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_write"
+     ]
+    },
+    {
+     "name": "see_own",
+     "table": "eval_dataset",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "eval_dataset",
+     "command": "ALL",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_select",
+     "table": "eval_dataset",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_insert",
+     "table": "eval_dataset",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_update",
+     "table": "eval_dataset",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_user_delete",
+     "table": "eval_dataset",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_select",
+     "table": "eval_dataset",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_insert",
+     "table": "eval_dataset",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_update",
+     "table": "eval_dataset",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_extra_perms_groups_delete",
+     "table": "eval_dataset",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.pgroups"
+     ]
+    },
+    {
+     "name": "see_parent_dataset",
+     "table": "eval_case",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": true,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "write_parent_dataset_insert",
+     "table": "eval_case",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "write_parent_dataset_update",
+     "table": "eval_case",
+     "command": "UPDATE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "write_parent_dataset_delete",
+     "table": "eval_case",
+     "command": "DELETE",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "admin_policy",
+     "table": "eval_experiment",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "admin_policy",
+     "table": "eval_experiment_case",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "admin_policy",
+     "table": "eval_score",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "see_parent_dataset",
+     "table": "eval_experiment",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": true,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_parent_experiment",
+     "table": "eval_experiment_case",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_parent_experiment",
+     "table": "eval_score",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20260813164338_ai_token_usage.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "ai_token_usage",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    }
+   ]
+  },
+  "20260814090221_trigger_history.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 5,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 4,
+   "gucs": [
+    "current_setting('session.folders_read')",
+    "current_setting('session.groups')",
+    "current_setting('session.user')"
+   ],
+   "policies": [
+    {
+     "name": "admin_all",
+     "table": "trigger_history",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    },
+    {
+     "name": "allow_insert",
+     "table": "trigger_history",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    },
+    {
+     "name": "see_own",
+     "table": "trigger_history",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.user"
+     ]
+    },
+    {
+     "name": "see_member",
+     "table": "trigger_history",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.groups"
+     ]
+    },
+    {
+     "name": "see_folder_extra_perms_user",
+     "table": "trigger_history",
+     "command": "SELECT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": [
+      "session.folders_read"
+     ]
+    }
+   ]
+  },
+  "20260914135805_ai_shared_artifact.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "ai_shared_artifact",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    }
+   ]
+  },
+  "20261015155831_ai_shared_session.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "ai_shared_session",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    }
+   ]
+  },
+  "20261022000335_audit_insert_policy_windmill_user.up.sql": {
+   "enable_rls": 0,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 3,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 0,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "insert_any",
+     "table": "audit_partitioned",
+     "command": "INSERT",
+     "roles": [
+      "windmill_user"
+     ],
+     "constrains_workspace": false,
+     "using_true": false,
+     "gucs": []
+    }
+   ]
+  },
+  "20261117111023_ai_shared_session_opened.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "ai_shared_session_opened",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    }
+   ]
+  },
+  "20261120154015_recent_run_hidden_item.up.sql": {
+   "enable_rls": 1,
+   "disable_rls": 0,
+   "force_rls": 0,
+   "no_force_rls": 0,
+   "create_policy": 1,
+   "drop_policy": 0,
+   "alter_policy": 0,
+   "bypassrls": 0,
+   "security_invoker": 0,
+   "security_definer": 0,
+   "grant_role": 2,
+   "gucs": [],
+   "policies": [
+    {
+     "name": "admin_policy",
+     "table": "recent_run_hidden_item",
+     "command": "ALL",
+     "roles": [
+      "windmill_admin"
+     ],
+     "constrains_workspace": false,
+     "using_true": true,
+     "gucs": []
+    }
+   ]
+  }
+ }
+}
