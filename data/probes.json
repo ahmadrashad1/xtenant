@@ -1113,5 +1113,29 @@
   "tenant_column": [],
   "schema_per_tenant": [],
   "complete": true
+ },
+ "frappe/bench": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "mateaix/matecloud": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "ErwinM/acts_as_tenant": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "getstation/desktop-app": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
  }
 }
