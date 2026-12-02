@@ -3279,6 +3279,106 @@
    ],
    "schema_paths": [],
    "tenant_paths": []
+  },
+  {
+   "full_name": "mqttsnet/thinglinks",
+   "stars": 1084,
+   "description": "Enterprise-grade IoT platform powered by ThingLinks Engine.  Supports MQTT / HTTP / CoAP / TCP / Modbus, rule engine,  Visual display screen & multi-tenancy. Millions of connections per node.",
+   "topics": [
+    "bifromq",
+    "iot",
+    "mqtt",
+    "mqtt-broker",
+    "mqttsnet",
+    "rule-engine",
+    "spring-cloud",
+    "thinglinks"
+   ],
+   "language": "PLpgSQL",
+   "pushed_at": "2026-08-13T09:56:35Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "endojs/endo",
+   "stars": 1081,
+   "description": "Endo is a distributed secure JavaScript sandbox, based on SES",
+   "topics": [
+    "capabilities",
+    "captp",
+    "hardened",
+    "javascript",
+    "multi-tenant",
+    "ocaps",
+    "powerbox",
+    "prototype-pollution",
+    "sandbox",
+    "security",
+    "supply-chain"
+   ],
+   "language": "JavaScript",
+   "pushed_at": "2026-12-01T01:12:22Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "getpaykit/paykit",
+   "stars": 1076,
+   "description": "Build Stripe billing without the glue code. Products in code, webhooks handled, billing state in your app.",
+   "topics": [
+    "billing",
+    "fintech",
+    "paykit",
+    "payments",
+    "pricing",
+    "saas",
+    "sdk",
+    "stripe",
+    "typescript"
+   ],
+   "language": "TypeScript",
+   "pushed_at": "2026-09-27T17:33:37Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
+  },
+  {
+   "full_name": "kittors/CliRelay",
+   "stars": 1073,
+   "description": "Self-hosted AI gateway for coding CLIs \u2014 one OpenAI/Claude/Gemini/Codex-compatible endpoint, with a multi-tenant web console, request logs, and spend quotas.",
+   "topics": [
+    "ai-gateway",
+    "anthropic",
+    "api-gateway",
+    "claude-code",
+    "gemini-cli",
+    "go",
+    "llm",
+    "llm-proxy",
+    "multi-tenant",
+    "openai",
+    "openai-codex",
+    "self-hosted"
+   ],
+   "language": "Go",
+   "pushed_at": "2026-12-02T10:02:54Z",
+   "reason": null,
+   "strategy": "D: no tenant boundary found - not multi-tenant",
+   "rls_paths": [],
+   "rls_incidental": [],
+   "schema_paths": [],
+   "tenant_paths": []
   }
  ]
 }
