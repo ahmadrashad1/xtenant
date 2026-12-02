@@ -24,6 +24,18 @@ TENANT_TABLES = (
 class WindmillAdapter:
     name = "windmill"
 
+    def __init__(self, tokens: dict[str, str] | None = None) -> None:
+        #: principal id -> bearer token, filled in by `bootstrap`.
+        self.tokens = dict(tokens or {})
+
+    def bootstrap(self, base_url: str):
+        """Provision, seed and build a corpus through the subject's own API."""
+        from xtenant.adapters.windmill_api import bootstrap  # noqa: PLC0415
+
+        result = bootstrap(base_url)
+        self.tokens.update(result.tokens)
+        return result
+
     def db_role(self) -> str:
         return "windmill_user"
 
@@ -44,7 +56,13 @@ class WindmillAdapter:
         return ("workspace_id",)
 
     def session_headers(self, principal: Principal) -> dict[str, str]:
-        return {"Authorization": f"Bearer {{token:{principal.id}}}"}
+        token = self.tokens.get(principal.id)
+        if token is None:
+            # Never silently send an unauthenticated request: it would come
+            # back 401 and be recorded as the application denying access.
+            raise KeyError(
+                f"no token for {principal.id}; call bootstrap() first")
+        return {"Authorization": f"Bearer {token}"}
 
     def resources(self) -> list[str]:
         return list(TENANT_TABLES)

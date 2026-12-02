@@ -170,17 +170,32 @@ def run_e5(subject: str, dsn: str, base_url: str, corpus_path: str,
     from xtenant.replay import replay
     from xtenant.seed import seed_subject
 
-    corpus = load_corpus(corpus_path)
-    if not corpus:
+    adapter = adapter_for(subject)
+    factory = _conn_factory(dsn)
+
+    # An explicitly supplied corpus is checked before anything touches the
+    # network: an empty one must fail here, not turn into a connection error.
+    supplied = load_corpus(corpus_path) if corpus_path else None
+    if corpus_path and not supplied:
         raise SystemExit(
             f"empty corpus at {corpus_path}: zero requests would produce zero "
             f"findings, which reads as a clean result")
 
-    adapter = adapter_for(subject)
-    factory = _conn_factory(dsn)
-    principals = provision(adapter, tenants=2, roles_per_tenant=1,
-                           operator=False)
-    seed_subject(factory, adapter, principals)
+    # A subject with its own API provisions and seeds through it: a real
+    # schema cannot be seeded by a generic INSERT, and the corpus is the
+    # requests that API actually serves.
+    if supplied is None and hasattr(adapter, "bootstrap"):
+        provisioned = adapter.bootstrap(base_url)
+        principals, corpus = provisioned.principals, provisioned.corpus
+    else:
+        corpus = supplied or []
+        principals = provision(adapter, tenants=2, roles_per_tenant=1,
+                               operator=False)
+        seed_subject(factory, adapter, principals)
+
+    if not corpus:
+        raise SystemExit(
+            "no requests to replay: the subject provided no corpus")
 
     db_results = probe_all(factory, adapter, principals, adapter.resources())
 
@@ -286,7 +301,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.experiment == "E5":
         if not args.base_url:
             raise SystemExit("E5 needs --base-url: the running subject")
-        if not args.corpus:
+        if not args.corpus and not hasattr(adapter_for(args.subject),
+                                           "bootstrap"):
             raise SystemExit("E5 needs --corpus: a captured request corpus")
         if not args.dsn:
             raise SystemExit("E5 needs --dsn")

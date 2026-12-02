@@ -45,6 +45,20 @@ def figures() -> dict[str, object]:
                      "tenant_column_no_tenant_bound_policy"):
             out[f"{p}.flag.{flag}"] = sum(flag in r["flags"] for r in rows)
 
+    for subject, label in labels.items():
+        rows = _rows(f"E5-{subject}.csv")
+        if not rows:
+            continue
+        p = f"e5.{label}"
+        out[f"{p}.findings"] = len(rows)
+        for verdict in ("DEFENDED", "LATENT", "BROKEN_FEATURE", "BREACH"):
+            out[f"{p}.{verdict.lower()}"] = sum(
+                r["verdict"] == verdict for r in rows)
+        for dimension in ("read", "write"):
+            out[f"{p}.latent_{dimension}"] = sum(
+                r["verdict"] == "LATENT" and r["dimension"] == dimension
+                for r in rows)
+
     e4 = _rows("E4-fixture.csv")
     if e4:
         out["e4.faults"] = len(e4)

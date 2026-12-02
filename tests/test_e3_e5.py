@@ -9,7 +9,7 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
 E3_SUBJECTS = ("windmill", "crm_a", "djangocrm")
-E5_PATH = RESULTS / "E5-field.csv"
+E5_PATH = RESULTS / "E5-windmill.csv"
 
 #: Classes of string that must never reach a results file or the paper. Written
 #: as patterns, not literals, so no secret is committed in order to ban it.
@@ -169,3 +169,19 @@ def test_e5_reports_both_dimensions():
 def test_e5_classifies_only_cross_tenant_pairs():
     for row in csv.DictReader(E5_PATH.open()):
         assert row["pair_axis"] == "TAC"
+
+
+def test_e5_measured_both_conditions_not_just_the_favourable_one():
+    """The split between DEFENDED and LATENT is the finding, so a run that
+    produced only one of them has not measured the condition."""
+    rows = list(csv.DictReader(E5_PATH.open()))
+    verdicts = {r["verdict"] for r in rows}
+    assert {"DEFENDED", "LATENT"} <= verdicts
+
+
+def test_e5_reports_no_breach_without_a_disclosure_entry():
+    rows = list(csv.DictReader(E5_PATH.open()))
+    breaches = [r for r in rows if r["verdict"] == "BREACH"]
+    if breaches:
+        disclosure = (ROOT / "DISCLOSURE.md").read_text()
+        assert "windmill" in disclosure

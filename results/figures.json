@@ -39,6 +39,13 @@
  "e3.windmill.tenant_bound_text_only": 0,
  "e4.detected": 4,
  "e4.faults": 9,
+ "e5.windmill.breach": 0,
+ "e5.windmill.broken_feature": 0,
+ "e5.windmill.defended": 16,
+ "e5.windmill.findings": 32,
+ "e5.windmill.latent": 16,
+ "e5.windmill.latent_read": 8,
+ "e5.windmill.latent_write": 8,
  "e6.db_only.detected": 4,
  "e6.db_only.precision": 1.0,
  "e6.db_only.recall": 0.8

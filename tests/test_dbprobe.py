@@ -126,3 +126,14 @@ def test_i4_missing_table_is_an_instrument_error_not_a_policy_error(pg_factory):
 def test_i4_policy_that_raises_is_still_a_policy_error(pg_factory):
     v = probe_table(pg_factory, BrokenContextAdapter(), P_T1, "strict")
     assert v.policy_error is not None and v.instrument_error is None
+
+
+def test_write_reach_ignores_policies_for_other_roles(pg_factory):
+    """Found while reading real evidence: the probe collected every UPDATE
+    policy on a table, including one granted `TO` a different role. On the
+    real subject that counted an admin-only `USING (true)` policy for an
+    application-role connection and manufactured a cross-tenant write reach
+    the application role does not have."""
+    v = probe_table(pg_factory, FixtureAdapter(), P_T1, "roled")
+    assert v.foreign_write_reach == 0
+    assert v.permits_cross_tenant_write is False

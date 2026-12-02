@@ -8,7 +8,7 @@ things that are genuinely not done.
 | --- | --- | --- | --- |
 | References, all with a DOI | 30 | **32, all registry-verified** | `tests/test_paper_gates.py` |
 | E1 — reproduce BACScan | 4 figures within 2 points or explained | **not run** | `tests/test_e1_reproduction.py` (skips) |
-| E5 — field study | every verdict with reproducible evidence | **not run** | `tests/test_e3_e5.py` (skips) |
+| E5 — field study | every verdict with reproducible evidence | **run: 32 findings, 16 DEFENDED / 16 LATENT / 0 BREACH** | `tests/test_e3_e5.py` |
 | Baselines for E4 | BACScan and Burp scored on the labelled set | **not run** | `results/BASELINES.md` |
 | Page count | 8–11 | **scaffold only** | `tests/test_paper_gates.py` |
 
@@ -35,3 +35,7 @@ character similarity, and that reference was dropped.
   migrations: 192 tables for windmill, 43 for Subject A.
 - E4 on the labelled fault set, and the db-only arm of E6.
 - The predictions in `PREDICTION.md`, registered before any result existed.
+- E5 on a deployed windmill, provisioned and seeded through its own API inside
+  an egress-free container, with per-verdict evidence files. Prediction P3 is
+  reported as registered: refuted as written, confirmed under a condition we
+  had not stated.

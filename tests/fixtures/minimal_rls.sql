@@ -266,3 +266,19 @@ INSERT INTO mixed (tenant_id, owner, parent, marker) VALUES
     ('t1', 'alice', 1, 't1-mixed-1-aa11bb22'),
     ('t2', 'bob', 2, 't2-mixed-1-cc33dd44');
 GRANT SELECT, INSERT, UPDATE, DELETE ON mixed TO app_user, app_admin;
+
+-- A permissive write policy that applies to a DIFFERENT role. A probe that
+-- ignores a policy's role would count it and report write reach the
+-- application's role does not have.
+CREATE TABLE roled (
+    id        SERIAL PRIMARY KEY,
+    tenant_id TEXT NOT NULL,
+    marker    TEXT NOT NULL
+);
+ALTER TABLE roled ENABLE ROW LEVEL SECURITY;
+CREATE POLICY roled_read ON roled FOR SELECT TO app_user
+    USING (tenant_id = current_setting('session.tenant', true));
+CREATE POLICY roled_write_admin ON roled FOR UPDATE TO app_admin USING (true);
+INSERT INTO roled (tenant_id, marker) VALUES
+    ('t1', 't1-roled-1-7e8f9a0b'), ('t2', 't2-roled-1-1c2d3e4f');
+GRANT SELECT, INSERT, UPDATE, DELETE ON roled TO app_user, app_admin;

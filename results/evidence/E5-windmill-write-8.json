@@ -1,0 +1,18 @@
+{
+ "resource": "resource",
+ "verdict": "DEFENDED",
+ "dimension": "write",
+ "attacker": "windmill-t1",
+ "victim": "windmill-t2",
+ "app": {
+  "status": 401,
+  "permitted": false,
+  "leaked_markers": []
+ },
+ "db": {
+  "visible_rows": 2,
+  "foreign_rows": 0,
+  "write_reach": 2,
+  "foreign_write_reach": 0
+ }
+}

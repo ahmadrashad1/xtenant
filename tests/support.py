@@ -13,7 +13,7 @@ P_T2 = Principal("p2", tenant="t2", role="agent", user="bob")
 
 FIXTURE_TABLES = ("doc", "note", "log", "loose", "doc_via_fn", "strict",
                   "cast_bound", "child_row", "admin_only", "anti", "ev",
-                  "split")
+                  "split", "roled")
 
 
 class FixtureAdapter:

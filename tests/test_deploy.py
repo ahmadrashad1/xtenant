@@ -53,9 +53,11 @@ def test_internal_network_blocks_egress():
 
 @pytest.mark.skipif(no_podman, reason="podman is not installed")
 def test_deployment_is_reachable_and_tears_down_cleanly():
-    deployment = deploy("windmill", timeout=420.0)
-    if deployment is None:
-        pytest.skip("windmill images unavailable on this host")
+    from tools.deploy_subject import DeployFailure
+    deployment = deploy("windmill", timeout=600.0)
+    if isinstance(deployment, DeployFailure):
+        pytest.skip(f"windmill not deployable here: {deployment.reason} "
+                    f"({deployment.detail})")
     try:
         assert isinstance(deployment, Deployment)
         assert is_reachable(deployment.base_url)
@@ -98,10 +100,12 @@ def test_deploy_cleans_up_when_a_container_cannot_start(monkeypatch):
     monkeypatch.setattr(deploy_subject, "_run", fake_run)
     monkeypatch.setattr(deploy_subject, "_ensure_network", lambda *a, **k: None)
     monkeypatch.setattr(deploy_subject, "_await_database", lambda *a, **k: None)
+    monkeypatch.setattr(deploy_subject, "_ensure_pod", lambda *a, **k: True)
     monkeypatch.setattr(deploy_subject, "_start",
-                        lambda spec, net: None if "server" in spec["name"]
+                        lambda spec, pod: None if "server" in spec["name"]
                         else spec["name"])
-    assert deploy_subject.deploy("windmill", timeout=1.0) is None
+    result = deploy_subject.deploy("windmill", timeout=1.0)
+    assert result.reason == "images"
     assert "xtenant-wm-db" in removed
 
 
@@ -109,3 +113,44 @@ def test_pull_is_a_separate_step_with_its_own_timeout():
     from tools.deploy_subject import PULL_TIMEOUT, pull_images
     assert PULL_TIMEOUT >= 1800
     assert callable(pull_images)
+
+
+def test_subject_addresses_its_database_on_localhost_not_by_name():
+    """Found in practice: an internal podman network provides no DNS, so the
+    subject's server could not resolve the database's container name --
+    "Temporary failure in name resolution". Containers in a pod share a
+    network namespace, so localhost needs no DNS at all."""
+    for spec in SUBJECTS.values():
+        for container in spec["containers"]:
+            url = container["env"].get("DATABASE_URL", "")
+            if url:
+                assert "127.0.0.1" in url, url
+
+
+def test_every_subject_declares_a_pod():
+    for spec in SUBJECTS.values():
+        assert spec["pod"]
+
+
+def test_ports_are_published_on_the_pod_not_the_containers():
+    for spec in SUBJECTS.values():
+        assert spec["publish"]
+        for container in [spec["db"], *spec["containers"]]:
+            assert "publish" not in container
+
+
+def test_unreachable_is_reported_differently_from_missing_images(monkeypatch):
+    """The two failures need different messages: one is a slow network, the
+    other is a subject that started and never answered."""
+    from tools.deploy_subject import DeployFailure, deploy
+
+    monkeypatch.setattr("tools.deploy_subject._ensure_network", lambda *a, **k: None)
+    monkeypatch.setattr("tools.deploy_subject._ensure_pod", lambda *a, **k: True)
+    monkeypatch.setattr("tools.deploy_subject._await_database", lambda *a, **k: None)
+    monkeypatch.setattr("tools.deploy_subject._start", lambda s, p: s["name"])
+    monkeypatch.setattr("tools.deploy_subject.is_reachable", lambda *a, **k: False)
+    monkeypatch.setattr("tools.deploy_subject._run", lambda *a, **k: type("R", (), {"returncode": 0})())
+
+    result = deploy("windmill", timeout=0.1)
+    assert isinstance(result, DeployFailure)
+    assert result.reason == "unreachable"

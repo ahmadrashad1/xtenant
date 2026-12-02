@@ -90,7 +90,7 @@ _INSTRUMENT_SQLSTATES = frozenset({
 })
 
 
-def _write_predicate(conn, table: str) -> str | None:
+def _write_predicate(conn, table: str, role: str) -> str | None:
     """The expression selecting rows this principal may UPDATE.
 
     `None` means every row (row-level security is not enabled). `"false"`
@@ -104,10 +104,18 @@ def _write_predicate(conn, table: str) -> str | None:
     if not enabled or not enabled[0]:
         return None
 
+    # Only policies that apply to the role the application connects as. A
+    # policy granted TO another role -- an administrator's `USING (true)`, say
+    # -- says nothing about what the application can write, and counting it
+    # reports reach the application does not have.
     rows = conn.execute(
         "select permissive, coalesce(qual, 'true') from pg_policies "
         "where schemaname = 'public' and tablename = %s "
-        "and cmd in ('ALL', 'UPDATE')", (table,)).fetchall()
+        "and cmd in ('ALL', 'UPDATE') "
+        "and (roles = '{public}' or %s = any(roles) "
+        "     or exists (select 1 from unnest(roles) r "
+        "                where pg_has_role(%s, r, 'member')))",
+        (table, role, role)).fetchall()
     permissive = [q for kind, q in rows if kind == "PERMISSIVE"]
     restrictive = [q for kind, q in rows if kind == "RESTRICTIVE"]
     if not permissive:
@@ -156,7 +164,7 @@ def probe_table(conn_factory: ConnFactory, adapter: Adapter,
 
     try:
         with conn_factory(owner_role, context) as conn:
-            predicate = _write_predicate(conn, table)
+            predicate = _write_predicate(conn, table, adapter.db_role())
             where = "true" if predicate is None else predicate
             write_reach = conn.execute(
                 f'select count(*) from "{table}" where {where}').fetchone()[0]

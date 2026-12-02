@@ -21,6 +21,7 @@ repro/        container definitions for the test database and the subjects
 | **E3** for windmill | apply its public migrations with `tools/reconstruct_schema.py`, then `tools/run_experiment.py --experiment E3` |
 | **E3** for Django-CRM | run its own Django migrator against a throwaway database, then the same driver |
 | **E4** and **E6** | the seeded fault set against the fixture schema, including the negative controls |
+| **E5** for windmill | `tools/deploy_subject.py windmill`, then `tools/run_experiment.py --experiment E5`; the subject is provisioned and seeded through its own API |
 | Every figure in the paper | `tools/make_figures.py`, then `tools/check_consistency.py` |
 | The bibliography | `tools/verify_dois.py`, offline, against the committed DOI cache |
 
@@ -46,6 +47,7 @@ obtain it themselves.
 | `E3-windmill.csv` | structural audit of windmill, from its live catalogue |
 | `E3-crm_a.csv` | structural audit of the commercial CRM |
 | `E3-djangocrm.csv` | structural audit of Django-CRM |
+| `E5-windmill.csv` | the field study: both layers, both dimensions, per-verdict evidence in `results/evidence/` |
 | `E4-fixture.csv` | seeded faults and negative controls |
 | `E6-fixture.csv` | the ablation, with the unmeasured arms marked |
 | `figures.json` | every figure the paper may cite, derived from the above |
