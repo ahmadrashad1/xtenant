@@ -1,0 +1,113 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{booktabs}
+\usepackage{url}
+\input{figures}
+
+\begin{document}
+
+\title{Measuring Tenant Isolation: Broken Tenant Access Control in
+Multi-Tenant SaaS}
+\author{}
+\maketitle
+
+\begin{abstract}
+Broken-access-control detection models two axes of authorisation: vertical,
+between privilege levels, and horizontal, between users. Multi-tenant
+software-as-a-service has a third. A request may be made by a principal with
+the right role, performing an operation that role is entitled to perform, on a
+record belonging to a different customer. We name this axis Broken Tenant
+Access Control (BTAC), and we measure it at both layers that can enforce it:
+the application, and the database. Measuring the database layer answers a
+question the state of the art states it cannot reach from outside, and exposes
+a class of exposure that is invisible over HTTP, where the application denies a
+request the database would have permitted. Applied to two production systems we
+find that one enforces the tenant boundary in
+\result{e3.crm_a.tenant_bound} of \result{e3.crm_a.policies} database policies
+while the other does so in \result{e3.windmill.tenant_bound} of
+\result{e3.windmill.policies}, despite both enabling row-level security on
+about forty tables. Neither uses forced row-level security on any table. The
+instrument and every measurement in this paper are at
+\url{https://github.com/ahmadrashad1/xtenant}.
+\end{abstract}
+
+\section{Introduction}
+% The line that does not matter: a policy that passes, a tenant that leaks.
+
+\section{Background and the Base Method}
+% BACScan's feedback-driven oracle; its stated limitation; BACAgent's HAC/VAC.
+
+\section{The Tenant Axis}
+% BTAC, the threat model, the principal lattice, the four-cell oracle.
+
+\section{Design}
+% Two independent probes joined on (resource, principal pair).
+
+\section{Implementation}
+% Structural audit with one-level function resolution; marker-based oracle.
+
+\section{Evaluation}
+
+\subsection{E1: Reproducing the Base Method}
+% Not yet run; see SUBMISSION-GATES.md.
+
+\subsection{E2: How Tenancy Is Enforced in the Wild}
+% The population and its adjudication.
+
+\subsection{E3: Structural Audit}
+
+\begin{table}[t]
+\caption{Database-enforced tenant isolation, read from live catalogues
+reconstructed from each subject's own migrations.}
+\label{tab:e3}
+\centering
+\begin{tabular}{lrr}
+\toprule
+ & windmill & commercial CRM \\
+\midrule
+Tables & \result{e3.windmill.tables} & \result{e3.crm_a.tables} \\
+Row-level security enabled & \result{e3.windmill.rls_enabled} &
+  \result{e3.crm_a.rls_enabled} \\
+Forced row-level security & \result{e3.windmill.rls_forced} &
+  \result{e3.crm_a.rls_forced} \\
+Policies & \result{e3.windmill.policies} & \result{e3.crm_a.policies} \\
+Tenant-bound policies & \result{e3.windmill.tenant_bound} &
+  \result{e3.crm_a.tenant_bound} \\
+Tenant column, no policy binding it &
+  \result{e3.windmill.flag.tenant_column_no_tenant_bound_policy} &
+  \result{e3.crm_a.flag.tenant_column_no_tenant_bound_policy} \\
+Tenant column, no row-level security &
+  \result{e3.windmill.flag.rls_absent_with_tenant_column} &
+  \result{e3.crm_a.flag.rls_absent_with_tenant_column} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across \result{census.windmill.migrations_total} migrations in windmill's
+history, \result{census.windmill.migrations_touching_rls} touch row-level
+security, enabling it \result{census.windmill.enable_rls} times and disabling
+it \result{census.windmill.disable_rls} times. Forced row-level security
+appears \result{census.windmill.force_rls} times.
+
+\subsection{E4: A Labelled Fault Set}
+The database probe detects \result{e4.detected} of \result{e4.faults} seeded
+faults.
+
+\subsection{E5: Field Study}
+% Not yet run; see SUBMISSION-GATES.md.
+
+\subsection{E6: Ablation}
+The database-only configuration reaches precision
+\result{e6.db_only.precision} and recall \result{e6.db_only.recall}.
+% The registered predictions in PREDICTION.md are reported here verbatim.
+
+\section{Discussion and Limitations}
+% Text-level policy analysis is not a valid measure of tenant coverage.
+
+\section{Related Work}
+
+\section{Conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
