@@ -34,7 +34,7 @@ crm_a,reminder_shift_callers,True,False,1,0,0,force_rls_absent
 crm_a,reminder_shifts,True,False,1,1,0,force_rls_absent
 crm_a,reminder_tasks,True,False,1,0,0,force_rls_absent
 crm_a,role_permissions,True,False,2,0,0,force_rls_absent
-crm_a,roles,True,False,2,1,1,force_rls_absent
+crm_a,roles,True,False,2,0,0,force_rls_absent;tenant_column_no_tenant_bound_policy
 crm_a,scheduled_jobs,True,False,1,0,0,force_rls_absent
 crm_a,thresholds,False,False,0,0,0,rls_absent_with_tenant_column
 crm_a,usage_ledger,True,False,1,1,0,force_rls_absent

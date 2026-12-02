@@ -21,11 +21,11 @@ the application, and the database. Measuring the database layer answers a
 question the state of the art states it cannot reach from outside, and exposes
 a class of exposure that is invisible over HTTP, where the application denies a
 request the database would have permitted. Applied to two production systems we
-find that one enforces the tenant boundary in
+find that one references the tenant in
 \result{e3.crm_a.tenant_bound} of \result{e3.crm_a.policies} database policies
 while the other does so in \result{e3.windmill.tenant_bound} of
 \result{e3.windmill.policies}, despite both enabling row-level security on
-about forty tables. Neither uses forced row-level security on any table. The
+\result{e3.windmill.rls_enabled} tables each. Neither uses forced row-level security on any table. The
 instrument and every measurement in this paper are at
 \url{https://github.com/ahmadrashad1/xtenant}.
 \end{abstract}
@@ -190,21 +190,37 @@ response contains data belonging to the victim.
 
 Two implementation decisions carry the measurement.
 
-\subsection{Resolving predicates through functions}
+\subsection{What ``tenant-referencing'' means, and what it cannot mean}
+
+The structural audit counts a policy as \emph{tenant-referencing} when its
+decision depends on the asking principal's identity \emph{and} it references
+the row's tenant column in the same clause, excluding clauses that merely
+equate two rows' tenant columns. That exclusion matters: a predicate such as
+\texttt{d.workspace\_id = child.workspace\_id} keeps a child row consistent
+with its parent and constrains nothing about who is asking.
 
 Deciding whether a policy constrains the tenant cannot be done by reading the
-policy. In one of our subjects the predicate is not in the policy text at all:
+policy alone. In one subject the predicate is not in the policy text at all:
 policies call a \texttt{security definer} function that joins a membership
 table. Scanning policy text alone scores that subject at
-\result{e3.crm_a.tenant_bound_text_only} tenant-bound policies out of
-\result{e3.crm_a.policies}; resolving the functions a policy calls, one level
-deep, scores it at \result{e3.crm_a.tenant_bound}. That is the difference between
-concluding that the subject does not enforce tenancy in its database and
-concluding that it does.
+\result{e3.crm_a.tenant_bound_text_only} of \result{e3.crm_a.policies};
+resolving the functions a policy calls, one level deep, scores it at
+\result{e3.crm_a.tenant_bound}.
 
-We resolve one level and no further. Deeper resolution would require a call
-graph the audit deliberately does not build, and we state the limit rather than
-leave it implicit.
+\textbf{And resolution does not make the measure exact.} We inspected the
+\result{e3.windmill.tenant_bound} policies the audit scores as
+tenant-referencing in the other subject. All three call one helper that takes
+the workspace as a parameter, and in its body the workspace is a lookup key:
+every identity condition constrains a different column of the row the key
+selects. Semantically the asking principal's workspace never enters the
+decision. That helper is structurally indistinguishable, by any text-level
+test, from the membership helper in the first subject that genuinely does
+relate the two.
+
+We therefore treat the structural audit as a \emph{screen} and the dynamic
+probe as the ground truth. The audit says where to look; only executing the
+policy settles what it enforces. This is the paper's thesis applied to its own
+instrument.
 
 \subsection{Markers instead of response similarity}
 
@@ -271,12 +287,14 @@ Row-level security, no policy &
 \end{tabular}
 \end{table}
 
-Both subjects enable row-level security on a similar number of tables ---
-\result{e3.windmill.rls_enabled} and \result{e3.crm_a.rls_enabled} --- and they
-are not comparable in what those policies do. The commercial CRM binds the
-tenant in \result{e3.crm_a.tenant_bound} of \result{e3.crm_a.policies}
-policies. windmill binds it in \result{e3.windmill.tenant_bound} of
-\result{e3.windmill.policies}.
+Both subjects enable row-level security on the same number of tables ---
+\result{e3.windmill.rls_enabled} each --- and they are not comparable in what
+those policies do. The commercial CRM references the tenant in
+\result{e3.crm_a.tenant_bound} of \result{e3.crm_a.policies} policies.
+windmill does so in \result{e3.windmill.tenant_bound} of
+\result{e3.windmill.policies}, and as \S V records, inspecting those three
+shows the workspace serving as a lookup key rather than as an authorisation
+condition.
 
 The explanation is structural rather than accidental. windmill's policies key
 on user, group and folder, read from session settings, and \emph{no session
@@ -371,6 +389,24 @@ refuses to attribute a verdict rather than over-report it.
 comparison are not performed, and the claim that our instrument detects a class
 no baseline detects is therefore argued from the oracle's structure rather than
 measured. We would rather state that than present an argument as a result.
+
+\textbf{Measurement error of the instrument itself.} An independent review of
+this work found three errors in earlier measurements, all of which are
+corrected in the figures above, and we record them because a reader is
+entitled to know the instrument's own error modes. First, the tenant-column
+test was written as a regular expression requiring the column to be followed
+immediately by an operator; \texttt{pg\_policies} renders a column whose type
+does not match the comparison with a cast, so every such policy was missed.
+Second, the same test accepted \texttt{<>}, counting a predicate that exposes
+every other tenant as a tenant binding. Third, write reach was measured with a
+no-op \texttt{UPDATE} that named the column in its \texttt{SET} clause, which
+pulls the table's \texttt{SELECT} policy into the row selection; a table whose
+update policy is unconditional while its read policy is tenant-bound was
+reported as defended although the database permitted a cross-tenant overwrite.
+Write reach is now measured by evaluating the update policy directly, and the
+probe performs no write at all. The screen/ground-truth distinction above is
+the general lesson: a static measure of an access-control policy is a
+hypothesis about it.
 
 \section{Related Work}
 

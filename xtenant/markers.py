@@ -24,6 +24,11 @@ from dataclasses import dataclass
 #: `<tenant>-<resource>-<index>-<8 hex>`
 MARKER_RE = r"[a-z0-9]+-[a-z0-9_]+-\d+-[0-9a-f]{8}"
 
+#: Markers seeded per (tenant, resource). The replay module imports this
+#: rather than keeping its own copy, so the seeder and the leak oracle cannot
+#: disagree about how many markers exist.
+DEFAULT_MARKERS_PER_RESOURCE = 2
+
 _SEED = b"xtenant/markers/v1"
 #: Shapes that indicate real-world personal data rather than a marker.
 _PII_HINTS = (
@@ -49,14 +54,23 @@ def marker(tenant: str, resource: str, index: int) -> str:
 
 
 def is_synthetic(record: SeededRecord) -> bool:
-    """True if this record is a marker and carries nothing personal."""
+    """True if this record is a marker and carries nothing personal.
+
+    The shape test comes first and is decisive for the marker: a string that
+    fullmatches `MARKER_RE` is a derived identifier, not personal data. Running
+    the personal-data heuristics over it as well produced false alarms, because
+    an all-digit digest reads as a phone number. The heuristics therefore apply
+    to the fields that carry free text.
+    """
     if not re.fullmatch(MARKER_RE, record.marker):
         return False
-    return not any(hint.search(record.marker) for hint in _PII_HINTS)
+    other = f"{record.tenant} {record.resource}"
+    return not any(hint.search(other) for hint in _PII_HINTS)
 
 
 def seeded_records(adapter, tenants: tuple[str, ...] = ("t1", "t2"),
-                   per_resource: int = 2) -> list[SeededRecord]:
+                   per_resource: int = DEFAULT_MARKERS_PER_RESOURCE
+                   ) -> list[SeededRecord]:
     """The synthetic records to seed for a subject, one marker each."""
     return [
         SeededRecord(tenant=tenant, resource=resource, index=index,

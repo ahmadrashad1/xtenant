@@ -124,7 +124,8 @@ def _connect_as(dsn: str, role: str, context: dict[str, str], is_local: bool):
     @contextlib.contextmanager
     def _cm():
         with psycopg.connect(dsn) as conn:
-            conn.execute(f'SET ROLE "{role}"')
+            if role:
+                conn.execute(f'SET ROLE "{role}"')
             for key, value in context.items():
                 conn.execute("select set_config(%s, %s, %s)",
                              (key, value, is_local))
@@ -165,3 +166,20 @@ def pg_as_session(pg_dsn: str):
     def make(role: str, context: dict[str, str]):
         return _connect_as(pg_dsn, role, context, is_local=False)
     return make
+
+
+OTHER_COLUMN_DB = f"xtenant_othercol_{os.getpid()}"
+OTHER_COLUMN_SQL = ROOT / "tests" / "fixtures" / "other_tenant_column.sql"
+
+
+@pytest.fixture(scope="session")
+def pg_other_column_dsn(pg_server: str) -> str:
+    """A subject whose tenant column is not one of the usual three names."""
+    with _throwaway_db(pg_server, OTHER_COLUMN_DB, OTHER_COLUMN_SQL) as dsn:
+        yield dsn
+
+
+@pytest.fixture
+def pg_other_column(pg_other_column_dsn: str):
+    with psycopg.connect(pg_other_column_dsn) as conn:
+        yield conn

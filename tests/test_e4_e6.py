@@ -29,7 +29,7 @@ def test_prediction_committed_before_ablation_results():
 
 
 def test_e4_covers_every_fault_in_the_catalogue():
-    rows = list(csv.DictReader(E4.open()))
+    rows = [r for r in csv.DictReader(E4.open()) if r["is_control"] == "False"]
     assert {r["fault_id"] for r in rows} == set(CATALOGUE)
 
 
@@ -81,13 +81,13 @@ def test_e6_unmeasured_configurations_are_marked_not_estimated():
         assert rows[config]["note"]
 
 
-def test_e6_scores_match_a_recomputation_from_e4():
-    rows = list(csv.DictReader(E4.open()))
-    detected = {r["fault_id"] for r in rows if r["detected"] == "True"}
-    precision, recall = precision_recall(detected, {r["fault_id"] for r in rows})
+def test_e6_recall_matches_a_recomputation_from_e4():
+    """Recall is over injected faults only; controls carry no fault to recall."""
+    faults = [r for r in csv.DictReader(E4.open()) if r["is_control"] == "False"]
+    detected = {r["fault_id"] for r in faults if r["detected"] == "True"}
+    _, recall = precision_recall(detected, {r["fault_id"] for r in faults})
     db_only = {r["configuration"]: r for r in csv.DictReader(E6.open())}["db-only"]
-    assert (round(precision, 4), round(recall, 4)) == (
-        float(db_only["precision"]), float(db_only["recall"]))
+    assert round(recall, 4) == float(db_only["recall"])
 
 
 @pytest.mark.parametrize("tool", ["bacscan", "burp"])
@@ -96,3 +96,31 @@ def test_baselines_are_recorded_as_not_run_rather_than_omitted(tool):
     text = (ROOT / "results" / "BASELINES.md").read_text()
     assert tool in text.lower()
     assert "not run" in text.lower()
+
+
+# --- whole-branch review: I5 ------------------------------------------------
+
+def test_i5_e4_includes_negative_controls():
+    """Precision with no un-faulted probes can only ever be 1.0."""
+    rows = list(csv.DictReader(E4.open()))
+    assert any(r["is_control"] == "True" for r in rows)
+
+
+def test_i5_no_control_is_reported_as_detected():
+    """A detection on a table with no fault injected is a false positive."""
+    for row in csv.DictReader(E4.open()):
+        if row["is_control"] == "True":
+            assert row["detected"] == "False", row["target"]
+
+
+def test_i5_precision_accounts_for_control_false_positives():
+    rows = list(csv.DictReader(E4.open()))
+    faults = [r for r in rows if r["is_control"] == "False"]
+    controls = [r for r in rows if r["is_control"] == "True"]
+    tp = sum(r["detected"] == "True" for r in faults)
+    fp = sum(r["detected"] == "True" for r in controls)
+    expected = tp / (tp + fp) if (tp + fp) else 0.0
+    db_only = {r["configuration"]: r
+               for r in csv.DictReader(E6.open())}["db-only"]
+    assert float(db_only["precision"]) == round(expected, 4)
+    assert int(db_only["controls"]) == len(controls)
