@@ -120,3 +120,7 @@ check your internet connection or h)
 [118/124]   probing pgplex/pgschema
 [119/124]   probing niledatabase/niledatabase
 [120/124]   probing mqttsnet/thinglinks
+[121/124]   probing endojs/endo
+[122/124]   probing getpaykit/paykit
+[123/124]   probing kittors/CliRelay
+[124/124]   probing superkoda/superkoda

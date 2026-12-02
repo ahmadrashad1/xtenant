@@ -1274,5 +1274,37 @@
   "tenant_column": [],
   "schema_per_tenant": [],
   "complete": true
+ },
+ "mqttsnet/thinglinks": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "endojs/endo": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "getpaykit/paykit": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [],
+  "complete": true
+ },
+ "kittors/CliRelay": {
+  "rls": [],
+  "tenant_column": [],
+  "schema_per_tenant": [
+   "internal/storage/postgres/runtime.go",
+   "internal/store/postgresstore.go",
+   "internal/accessfreeze/store_postgres_test.go",
+   "internal/contentmoderation/coverage_options_test.go",
+   "internal/api/handlers/management/access_freeze_test.go",
+   "internal/contentmoderation/wordguard_store_test.go",
+   "internal/contentmoderation/privacymask_records_test.go"
+  ],
+  "complete": true
  }
 }
