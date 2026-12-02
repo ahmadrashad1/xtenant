@@ -410,12 +410,58 @@ hypothesis about it.
 
 \section{Related Work}
 
-Black-box detection of broken access control has converged on differential
-testing between two sessions~\cite{liu2025bacscan,zuo2017authscope,
-rennhard2022automating,kushnir2021automated,bachunter2025}. The present work
-differs in two ways: the principal model is a lattice including the tenant and
-the platform operator rather than a pair, and the measurement includes the
-database's own enforcement rather than inferring it from responses.
+\textbf{Black-box detection of access-control flaws.} The line this work
+extends begins with crawling an application under two sessions and comparing
+what each can reach. Early scanners established that coverage, not the oracle,
+was the binding constraint~\cite{bau2010stateoftheart,doupe2010johnny}, and
+later crawlers made the exploration systematic~\cite{eriksson2021blackwidow,
+wassermann2008dynamic}. Work on application logic showed that flaws invisible
+to pattern matching could be found by reasoning about
+workflows~\cite{pellegrino2014logic,pellegrino2014ecommerce,
+alhuzali2016chainsaw}, and the current state of the art replaces the
+response-similarity oracle with one that inspects a dependent
+page~\cite{liu2025bacscan}. Other approaches trade the black box for source
+access, inferring missing checks from code
+structure~\cite{son2011rolecast} or from the authorizations a client
+exercises~\cite{zuo2017authscope}, and the same problem has been attacked by
+fuzzing~\cite{bachunter2025} and by specification-driven
+scanning~\cite{rennhard2022automating,kushnir2021automated}. Every one of
+these models principals as a flat set within a single application. None models
+a second customer, which is the gap this paper addresses.
+
+\textbf{Multi-tenancy and isolation.} The architectural literature treats
+tenant isolation as a design dimension: how far to share a schema, an
+instance, or a machine~\cite{aulbach2008schemamapping,bezemer2010multitenant},
+and how much isolation each degree actually
+delivers~\cite{ochei2018degrees}. The security literature on shared
+infrastructure concentrates on channels below the application --- co-residency
+and side channels between tenants on shared
+hardware~\cite{ristenpart2009heyyou,zhang2014crosstenant} --- and surveys of
+cloud security treat application-level tenant isolation as an assumption rather
+than something to be
+measured~\cite{tabrizchi2020survey}. We found no work that tests whether a
+deployed application's tenant boundary holds.
+
+\textbf{Database-enforced access control.} Enforcing authorization inside the
+database is long established, through query rewriting against a policy
+view~\cite{rizvi2004rewriting,lefevre2004hippocratic}, through
+language-level enforcement over a database-backed
+application~\cite{lourenco2020finegrained}, and through designs that give each
+principal its own logical view of the data~\cite{marzoev2019multiverse}; the
+limits of what such policies can conceal have themselves been
+analysed~\cite{guarnieri2017inference}, and the role model most policies are
+written against is standardised~\cite{ferraiolo2001rbac}. PostgreSQL
+row-level security is the mechanism our subjects use. This literature asks what
+a policy \emph{can} enforce; we ask what a deployed policy \emph{does}
+enforce, alongside the application that was also supposed to.
+
+\textbf{Method.} Our evaluation follows established practice for
+fault-injection measurement~\cite{avizienis2004taxonomy} and for
+precision/recall reporting in API-level
+testing~\cite{atlidakis2019restler,kim2022resttest,manes2021fuzzing}; the
+subject population was assembled by a stated rule rather than by
+convenience~\cite{wohlin2014snowballing}, and the disclosure practice follows
+that of large-scale vulnerability studies~\cite{li2017patches}.
 
 \section{Conclusion}
 
