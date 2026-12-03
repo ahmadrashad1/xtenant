@@ -20,79 +20,87 @@ B. Hussain.}}
 
 \begin{abstract}
 Broken-access-control detection models two axes of authorisation: vertical,
-between privilege levels, and horizontal, between users. Multi-tenant
-software-as-a-service has a third. A request may be made by a principal with
-the right role, performing an operation that role is entitled to perform, on a
-record belonging to a different customer. We name this axis Broken Tenant
-Access Control (BTAC), and we measure it at both layers that can enforce it:
-the application, and the database. Measuring the database layer answers a
-question the state of the art states it cannot reach from outside, and exposes
-a class of exposure that is invisible over HTTP, where the application denies a
-request the database would have permitted. Applied to three production systems we
-find a spectrum: one references the tenant in every one of its
-\result{e3.djangocrm.policies} database policies and forces row-level security
-on every table it protects, a second does so in \result{e3.crm_a.tenant_bound}
-of \result{e3.crm_a.policies}, and a third in
-\result{e3.windmill.tenant_bound} of \result{e3.windmill.policies} ---
-despite the latter two enabling row-level security on
-\result{e3.windmill.rls_enabled} tables each and forcing it on none.  The
-instrument and every measurement in this paper are at
-\url{https://github.com/ahmadrashad1/xtenant}.
+between privilege levels, and horizontal, between users. Multi-tenant software
+has a third. A principal acts within its own role, on a record owned by a
+different tenant, and the request succeeds. We name this Broken Tenant Access
+Control and measure it at both layers that can enforce it, the application and
+the database. Black-box tools observe only HTTP responses, so they cannot see a
+failure that exists only in the database. We built an instrument that probes
+the two layers independently on the same principal pairs and joins the results
+on each resource and principal pair. Across three subject systems, the
+structural audit separates three designs: one binds the tenant in every one of
+its \result{e3.djangocrm.policies} policies and forces row-level security on
+every table it protects, one does so in \result{e3.crm_a.tenant_bound} of
+\result{e3.crm_a.policies}, and one in \result{e3.windmill.tenant_bound} of
+\result{e3.windmill.policies}. Two of the three never force row-level security.
+In a deployed windmill, the application refused every cross-workspace request,
+yet the database returned another workspace's folder and membership rows to a
+single-workspace member: \result{e5.windmill.latent} verdicts that no
+response-based tool can observe. OWASP ZAP, replaying the same requests under
+the other session, flagged none of them. The exposure has been reported to the
+maintainers. The artifact is at https://github.com/ahmadrashad1/xtenant.
 \end{abstract}
 
 \section{Introduction}
 
 A multi-tenant application serves many customers from one deployment. The
-boundary between those customers is usually a column: every row records which
-tenant owns it, and every query is expected to filter on it. The boundary is
-therefore only as strong as the weakest query, and a single omitted predicate
-exposes one customer's data to another.
+boundary between them is usually a column: each row records the tenant that owns
+it, and each query is expected to filter on that column. The boundary is only as
+strong as the weakest query, and an omitted predicate exposes one customer's
+data to another.
 
 Detecting that omission is the problem this paper addresses, and the existing
-literature does not quite describe it. Work on broken access control models two
-kinds of difference between principals. A \emph{vertical} difference is one of
+work does not describe it precisely. Broken-access-control research models two
+kinds of difference between principals. A vertical difference is one of
 privilege: a low-privilege user performing an administrative action. A
-\emph{horizontal} difference is one of ownership: one user reading another
-user's record. Both are well studied, and tools detect both.
+horizontal difference is one of ownership: one user reading another user's
+record. Tools detect both~\cite{liu2025bacscan,zuo2017authscope}.
 
-Neither describes the case that matters in multi-tenant software. Consider a
-user who is legitimately an administrator of their own organisation,
-performing an operation administrators are entitled to perform, on a record
-belonging to a different organisation. No privilege level is exceeded, so a
-vertical check passes. The principals are not two users of one tenant, so the
-horizontal model does not fit either. The request is a breach, and it is a
-breach along an axis that no published detector names.
+Neither describes the case that matters in software-as-a-service. Consider an
+administrator of one organisation performing an operation administrators are
+entitled to perform, on a record that belongs to a different organisation. No
+privilege level is exceeded, so the vertical check passes, and the principals
+are not two users of one tenant, so the horizontal model does not fit. The
+request succeeds, and it crosses a boundary that no published detector names.
 
 We make four contributions.
 
 \textbf{We name and define the axis.} Broken Tenant Access Control is the case
-in which a principal reaches a resource owned by a different tenant, and the
+in which a principal reaches a resource owned by a different tenant and the
 system permits it. It is orthogonal to the vertical and horizontal axes, and it
-dominates them: once the tenants differ, the question is a tenant question
-whatever else differs alongside it.
+dominates them: once the tenants differ, the question is about the tenant
+boundary, whatever else differs.
 
-\textbf{We measure both enforcement layers.} A multi-tenant system can enforce
-the boundary in its application code, in its database, or in both. The state of
-the art measures only what is observable over HTTP. Its authors are explicit
-that this is a limitation rather than a choice: observing the database is
-``a highly effective approach'', but ``in the context of black-box testing, we
-do not have access to the database''~\cite{liu2025bacscan}. We do have access,
-because we measure systems we are entitled to measure, and so we ask the
-database directly rather than inferring its behaviour from responses.
+\textbf{We measure both enforcement layers.} A multi-tenant system may enforce
+the boundary in application code, in its database, or in both. The state of the
+art measures only what HTTP exposes. Its authors say why: observing the database
+would be ``a highly effective approach'', but black-box testing has no access
+to it~\cite{liu2025bacscan}. Our instrument has that access, and it asks the
+database directly what it permits for each principal, rather than inferring its
+behaviour from responses.
 
 \textbf{We identify a class of exposure that HTTP cannot see.} When the
-application denies a cross-tenant request that the database would have
-permitted, nothing observable goes wrong. We call this verdict \textsc{latent}.
-It is not a vulnerability today; it is the absence of the second layer that
-would contain one tomorrow, and it is invisible to every tool that observes only
-responses.
+application refuses a request that the database would have permitted, nothing
+observable goes wrong. We call this verdict \textsc{latent}. It is not an attack
+in itself. It is the absence of a second layer that would contain one, and every
+tool that observes responses reports it as a success.
 
-\textbf{We report what the measurement finds in production systems.} Two
-systems that both enable row-level security on about forty tables differ by
-more than an order of magnitude in whether those policies constrain the tenant
-at all.
+\textbf{We report what the measurement finds.} The structural audit and the
+field study show that the two layers can disagree in a deployed system. In
+windmill, the database returns another workspace's folder and membership rows to
+a single-workspace member, while the application refuses. Section~\ref{sec:e5}
+gives the evidence, and the reporting of that finding to the maintainers is
+described in the Ethics and Disclosure section.
+
+The remainder of the paper is organised as follows. Section~II describes the
+base method and what its design leaves out. Section~III defines the axis and
+the oracle. Section~IV describes the instrument, and Section~V the evaluation:
+a structural audit, a seeded fault set, a field study, and a baseline. Section~VI
+discusses what the results do and do not show, and Section~VII concludes.
+
 
 \section{Background and the Base Method}
+\label{sec:background}
 
 \subsection{The base method}
 
@@ -578,6 +586,7 @@ by construction outside a structural probe's reach. That outcome was
 registered as a prediction before the run.
 
 \subsection{E5: Field study}
+\label{sec:e5}
 
 windmill was deployed with two workspaces, each with one member, provisioned
 and seeded through its own API inside a container with no network egress. Every
@@ -837,34 +846,32 @@ that of large-scale vulnerability studies~\cite{li2017patches}.
 
 \section{Conclusion}
 
-Multi-tenant software fails along an axis the literature does not name. Naming
-it makes it measurable, and measuring both enforcement layers shows that two
-systems which look equally protected --- row-level security enabled on about
-forty tables each --- place their tenant boundary in completely different
-places. One of them places it entirely in application code, and no tool that
-watches only HTTP responses would report that.
+Multi-tenant software has a tenant boundary that its vulnerability detectors
+were not built to see. We defined the axis that carries it, measured both layers
+that enforce it, and showed that the layers can disagree in a deployed system.
+In that system the application refused every cross-workspace request, and the
+database still returned another workspace's folder and membership rows to a
+single-workspace member. An HTTP replay tool flagged none of the same requests.
 
-\section*{Ethics and Disclosure}
+Three things follow for practice. Row-level security should be forced on every
+table that holds tenant data, because without \texttt{FORCE} the table's owner
+bypasses every policy; of our three subjects, only one forces it. A policy
+should name the tenant rather than rely on another part of the system to keep
+tenants apart, since one subject's separation of workspaces depends on group
+membership and not on any policy that names the workspace. And the database
+layer should be tested directly, because no test that observes responses can
+reveal what the database would have returned.
 
-No real personal data was used at any stage; every tenant, user and record was
-synthetic and generated from a seed. The deployed subject ran in a container on
-a network with no route to the internet; the Django-CRM schema was produced by
-its own migrator with host networking, which serves no requests. The field study
-found a database-layer exposure in a third-party system (\S\,VI-E): a
-single-workspace member can read another workspace's folder and membership
-rows while the application refuses. It is not an application data leak, and
-it is reported to the system's maintainers before this paper is published. The
-disclosure record is \texttt{DISCLOSURE.md} in the artifact, and the paper is
-not to be submitted until that record is complete.
+The evidence has limits, which we state in full. The field study covers one
+deployment, one version and two workspaces. The baseline is one tool, OWASP ZAP,
+because Burp Suite Professional is licensed software we do not hold and the
+BACScan artifact cannot run against this subject without its crawler. The
+reproduction of the base method was not possible from its released artifact.
+The population study is a screen, and its adjudicated set contains three
+subjects, one of which is anonymised. Future work should measure the remaining
+baselines, extend the field study to further subjects and configurations, and
+repeat the measurement against windmill once its maintainers have responded.
 
-\section*{Data Availability}
-
-The instrument, the seeded fault set, every results file, the scripts that
-generate each figure, and the container definitions are in the artifact
-repository given in the abstract. The two commercial subjects' schemas are not
-public; their measurements are included, and the paper's claim about systems
-that do bind the tenant also rests on a public, licensed subject so that it can
-be checked independently.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
