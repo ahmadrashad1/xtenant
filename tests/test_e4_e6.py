@@ -25,7 +25,18 @@ def _commit_time(path: str) -> int:
 
 
 def _registration(path: str) -> tuple[str, int]:
-    """The commit that first added `path`, and its time."""
+    """The commit that first added `path`, and its time.
+
+    Needs full history. In a shallow clone every file appears to be added by
+    the newest commit, which silently turns this into a comparison of the file
+    with itself -- so fail with that explanation instead of a bare mismatch.
+    """
+    shallow = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT,
+        capture_output=True, text=True, check=True).stdout.strip()
+    if shallow == "true":
+        pytest.fail("this check needs full git history; the clone is shallow "
+                    "(in CI, set fetch-depth: 0 on actions/checkout)")
     out = subprocess.run(
         ["git", "log", "--diff-filter=A", "--format=%H %ct", "--", path],
         cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()

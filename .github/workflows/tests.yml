@@ -22,6 +22,12 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: the prediction-registration gate compares
+          # PREDICTION.md with the commit that first added it. A shallow,
+          # one-commit clone makes every file look newly added, and the gate
+          # then compares the file with itself, outcomes included, and fails.
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
