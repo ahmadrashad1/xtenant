@@ -1,5 +1,9 @@
 # Submission gates still open
 
+Executable: `.venv/bin/python -m pytest -m submission`. Excluded from the
+default run so the engineering suite stays a reliable signal; each failure here
+names something that still has to happen before the paper is sent.
+
 Each item below is enforced by a test, so none of them can be forgotten. The
 instrument and the measurements it has produced are complete; these are the
 things that are genuinely not done.

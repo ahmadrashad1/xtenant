@@ -1,3 +1,5 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["submission: gates that must pass before the paper can be submitted"]
+addopts = "-m 'not submission'"
