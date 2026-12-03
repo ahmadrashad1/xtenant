@@ -112,3 +112,13 @@ Requires E5 on the commercial CRM, which is not deployed.
 The audit confirms `windmill_admin` is created `WITH BYPASSRLS`, and that
 `is_crm_a_admin()` appears in 50 of the commercial CRM's policies. The operator
 principal was not exercised in E5.
+
+---
+
+## Anonymisation record (3 Dec 2026)
+
+The commercial subjects were renamed in every file and in the git history:
+`Subject A` to `Subject A` (`crm_a`), `Subject B` to `Subject B` (`crm_b)`, and
+`CrmAAdapter` to `CrmAAdapter`. This is the only change made to any registered
+text, and `tools/anonymise.py` records the mapping that the predictions gate
+applies before comparing. No measurement or prediction was altered.

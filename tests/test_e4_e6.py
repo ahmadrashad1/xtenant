@@ -51,6 +51,12 @@ def test_registered_predictions_are_unchanged_since_registration():
         capture_output=True, text=True, check=True).stdout
     current = (ROOT / "PREDICTION.md").read_text()
     head = current.split("\n---\n\n# Outcomes", 1)[0]
+    # The anonymisation rename (3 Dec 2026) is the only permitted change to
+    # the registered text; it is applied to the registration before comparing,
+    # and the mapping is recorded in PREDICTION.md.
+    from tools.anonymise import RENAMES
+    for old, new in RENAMES:
+        registered = registered.replace(old, new)
     assert head.rstrip() == registered.rstrip()
 
 

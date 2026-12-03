@@ -75,7 +75,7 @@ def test_no_banned_identifier_in_paper():
 
 def test_commercial_subjects_are_anonymised():
     text = TEX.read_text().lower()
-    for name in ("crm_a", "crm_b"):
+    for name in ("crm_a", "crm_b", "org-x", "org-x"):
         assert name not in text
 
 
