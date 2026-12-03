@@ -28,6 +28,9 @@ REGISTRY = "https://api.crossref.org/works/"
 USER_AGENT = "xtenant-doi-verifier/1.0"
 #: Shortest registry title that may be accepted as a prefix of the cited one.
 PREFIX_FLOOR = 6
+#: Every field a current cache record carries. A record missing any of them was
+#: written by an older version of this tool and is refetched.
+RECORD_FIELDS = ("doi", "title", "authors")
 
 _ENTRY = re.compile(r"@(\w+)\s*\{\s*([^,\s]+)\s*,(.*?)\n\}", re.S)
 _FIELD = re.compile(r"^\s*(\w+)\s*=\s*\{(.*?)\}\s*,?\s*$", re.M | re.S)
@@ -162,7 +165,12 @@ def resolve(doi: str, cache: dict) -> dict | None:
     is a result, not a miss, so it is not asked again.
     """
     if doi in cache:
-        return cache[doi]
+        record = cache[doi]
+        # A record cached before a field was added is stale, not current:
+        # trusting it printed references with no authors. `None` is a real
+        # answer (the registry does not know the DOI) and is kept as one.
+        if record is None or all(key in record for key in RECORD_FIELDS):
+            return record
     record = _fetch(doi)
     cache[doi] = record
     return record

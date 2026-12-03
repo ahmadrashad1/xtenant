@@ -12,6 +12,18 @@ import re
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def page_count(pdf) -> int:
+    """Pages, read by a PDF parser.
+
+    The first version counted `/Type /Page` with a regular expression. Modern
+    PDFs store page objects inside compressed object streams, so it returned
+    0 for every real paper -- both page-budget gates were broken from the
+    start, and would have failed a correctly sized manuscript.
+    """
+    from pypdf import PdfReader
+    return len(PdfReader(str(pdf)).pages)
 TEX = ROOT / "paper" / "main.tex"
 GATES = ROOT / "SUBMISSION-GATES.md"
 
@@ -39,7 +51,7 @@ def test_every_gate_row_is_closed():
 def test_compiled_pdf_is_within_the_page_budget():
     pdf = ROOT / "paper" / "main.pdf"
     assert pdf.exists(), "compile the paper first"
-    pages = len(re.findall(rb"/Type\s*/Page[^s]", pdf.read_bytes()))
+    pages = page_count(pdf)
     assert 8 <= pages <= 11, pages
 
 

@@ -22,8 +22,18 @@ def write_bib(tmp_path: pathlib.Path, key: str, doi: str | None,
 
 
 def write_cache(tmp_path: pathlib.Path, cache: dict) -> pathlib.Path:
+    """Write fixture records in the CURRENT schema.
+
+    A record missing a field is treated as stale and refetched from the live
+    registry -- so an old-schema fixture silently turned a unit test into a
+    network test, and one passed only because the real title happened to
+    match.
+    """
+    current = {doi: None if record is None
+               else {"doi": doi, "authors": [], **record}
+               for doi, record in cache.items()}
     path = tmp_path / "doi-cache.json"
-    path.write_text(json.dumps(cache))
+    path.write_text(json.dumps(current))
     return path
 
 
@@ -87,7 +97,8 @@ def test_verify_bib_reports_the_entry_key_so_it_can_be_found(tmp_path):
 
 def test_resolve_uses_the_cache_without_network(monkeypatch):
     monkeypatch.setattr("tools.verify_dois._fetch", _fail)
-    assert resolve("10.1/x", {"10.1/x": {"title": "T"}})["title"] == "T"
+    current = {"doi": "10.1/x", "title": "T", "authors": []}
+    assert resolve("10.1/x", {"10.1/x": current})["title"] == "T"
 
 
 def test_resolve_returns_none_for_a_cached_unregistered_doi(monkeypatch):
@@ -155,3 +166,36 @@ def test_record_carries_authors_for_bibtex_generation():
 def test_record_tolerates_a_work_with_no_authors():
     from tools.verify_dois import _record_from
     assert _record_from({"DOI": "10.1/x", "title": ["T"]})["authors"] == []
+
+
+def test_resolve_refetches_a_cached_record_from_an_older_schema(monkeypatch):
+    """Found by compiling the paper: five entries -- the base paper among them
+    -- printed with no authors, because they were cached before author
+    extraction existed and `resolve` trusted any cached record."""
+    fetched = []
+
+    def fake_fetch(doi):
+        fetched.append(doi)
+        return {"doi": doi, "title": "T", "authors": ["Liu, Fengyu"]}
+
+    monkeypatch.setattr("tools.verify_dois._fetch", fake_fetch)
+    cache = {"10.1/old": {"doi": "10.1/old", "title": "T"}}   # no "authors"
+    record = resolve("10.1/old", cache)
+    assert fetched == ["10.1/old"]
+    assert record["authors"] == ["Liu, Fengyu"]
+    assert cache["10.1/old"]["authors"] == ["Liu, Fengyu"]
+
+
+def test_resolve_keeps_a_current_cached_record(monkeypatch):
+    monkeypatch.setattr("tools.verify_dois._fetch", _fail)
+    cache = {"10.1/new": {"doi": "10.1/new", "title": "T", "authors": []}}
+    assert resolve("10.1/new", cache)["authors"] == []
+
+
+def test_unit_tests_never_reach_the_registry(monkeypatch, tmp_path):
+    """Guard for the defect above: with the network forbidden, every fixture
+    cache must still answer."""
+    monkeypatch.setattr("tools.verify_dois._fetch", _fail)
+    cache = write_cache(tmp_path, {BACSCAN: {"title": BACSCAN_TITLE}})
+    assert verify_bib(write_bib(tmp_path, "k", BACSCAN, BACSCAN_TITLE),
+                      cache) == []

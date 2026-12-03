@@ -14,8 +14,14 @@
   "year": 2010
  },
  "10.1007/978-981-92-3423-3_50": {
+  "authors": [
+   "Wang, Yiwen",
+   "Gong, Xiaorui"
+  ],
   "container": "Lecture Notes in Computer Science",
   "doi": "10.1007/978-981-92-3423-3_50",
+  "page": "619-630",
+  "publisher": "Springer Nature Singapore",
   "title": "BACHunter: An Automated Fuzzing Framework for Discovering Broken Access Control Vulnerabilities in Java Web Applications",
   "type": "book-chapter",
   "year": 2026
@@ -34,8 +40,17 @@
   "year": 2020
  },
  "10.1007/s42979-022-01271-1": {
+  "authors": [
+   "Rennhard, Marc",
+   "Kushnir, Malte",
+   "Favre, Olivier",
+   "Esposito, Damiano",
+   "Zahnd, Valentin"
+  ],
   "container": "SN Computer Science",
   "doi": "10.1007/s42979-022-01271-1",
+  "page": "",
+  "publisher": "Springer Science and Business Media LLC",
   "title": "Automating the Detection of Access Control Vulnerabilities in Web Applications",
   "type": "journal-article",
   "year": 2022
@@ -290,8 +305,15 @@
   "year": 2017
  },
  "10.1145/3133956.3134089": {
+  "authors": [
+   "Zuo, Chaoshun",
+   "Zhao, Qingchuan",
+   "Lin, Zhiqiang"
+  ],
   "container": "Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security",
   "doi": "10.1145/3133956.3134089",
+  "page": "799-813",
+  "publisher": "ACM",
   "title": "AUTHSCOPE",
   "type": "proceedings-article",
   "year": 2017
@@ -343,8 +365,21 @@
   "year": 2022
  },
  "10.1145/3719027.3744825": {
+  "authors": [
+   "Liu, Fengyu",
+   "Zhang, Yuan",
+   "Li, Enhao",
+   "Meng, Wei",
+   "Shi, Youkun",
+   "Wang, Qianheng",
+   "Wang, Chenlin",
+   "Lin, Zihan",
+   "Yang, Min"
+  ],
   "container": "Proceedings of the 2025 ACM SIGSAC Conference on Computer and Communications Security",
   "doi": "10.1145/3719027.3744825",
+  "page": "1320-1333",
+  "publisher": "ACM",
   "title": "BACScan: Automatic Black-Box Detection of Broken-Access-Control Vulnerabilities in Web Applications",
   "type": "proceedings-article",
   "year": 2025
@@ -422,8 +457,17 @@
   "year": 2019
  },
  "10.5220/0010300102040216": {
+  "authors": [
+   "Kushnir, Malte",
+   "Favre, Olivier",
+   "Rennhard, Marc",
+   "Esposito, Damiano",
+   "Zahnd, Valentin"
+  ],
   "container": "Proceedings of the 7th International Conference on Information Systems Security and Privacy",
   "doi": "10.5220/0010300102040216",
+  "page": "204-216",
+  "publisher": "SCITEPRESS - Science and Technology Publications",
   "title": "Automated Black Box Detection of HTTP GET Request-based Access Control Vulnerabilities in Web Applications",
   "type": "proceedings-article",
   "year": 2021

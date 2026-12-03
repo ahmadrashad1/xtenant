@@ -11,6 +11,18 @@ from test_e3_e5 import banned_hits
 from tools.check_consistency import check_consistency
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def page_count(pdf) -> int:
+    """Pages, read by a PDF parser.
+
+    The first version counted `/Type /Page` with a regular expression. Modern
+    PDFs store page objects inside compressed object streams, so it returned
+    0 for every real paper -- both page-budget gates were broken from the
+    start, and would have failed a correctly sized manuscript.
+    """
+    from pypdf import PdfReader
+    return len(PdfReader(str(pdf)).pages)
 TEX = ROOT / "paper" / "main.tex"
 BIB = ROOT / "paper" / "refs.bib"
 REPO_URL = "https://github.com/ahmadrashad1/xtenant"
@@ -82,7 +94,7 @@ def test_manuscript_compiles_and_is_within_the_page_budget(tmp_path):
                    cwd=tmp_path, capture_output=True, check=False)
     pdf = tmp_path / "main.pdf"
     assert pdf.exists(), "manuscript did not compile"
-    pages = len(re.findall(rb"/Type\s*/Page[^s]", pdf.read_bytes()))
+    pages = page_count(pdf)
     assert 8 <= pages <= 11, f"outside the page budget: {pages}"
 
 
@@ -193,3 +205,11 @@ def test_architecture_figure_shows_the_join_not_a_correlation():
     text = (ROOT / "paper" / "figures" / "architecture.tex").read_text()
     assert "resource" in text and "pair" in text
     assert "tikzpicture" in text
+
+
+def test_page_counter_reads_compressed_pdfs():
+    """The counter must return a real number for the real manuscript."""
+    pdf = ROOT / "paper" / "main.pdf"
+    if not pdf.exists():
+        pytest.skip("build the paper with tools/build_paper.sh")
+    assert page_count(pdf) > 0
