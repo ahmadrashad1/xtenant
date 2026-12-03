@@ -56,3 +56,61 @@ reach at the database layer. This is expected behaviour, not a defect, and the
 paper reports it as the measured cost of having a platform operator at all.
 
 **Confidence: high.**
+
+---
+
+# Outcomes
+
+Recorded after the runs, with the predictions above left exactly as registered.
+
+## P1 — **confirmed**
+
+The database probe detected F1-F4 and not F5. `results/E4-fixture.csv`.
+
+## P2 — **confirmed as an analytical result, not a measurement**
+
+With no database verdict the oracle produces no finding of any class, so
+`LATENT` cannot be emitted. Demonstrated by the oracle's construction
+(`tests/test_e4_e6.py::test_p2_latent_is_unreachable_without_the_database_layer`),
+not by a count, and the paper says so.
+
+## P3 — **refuted**
+
+E5 measured 12 cross-tenant findings against a deployed windmill: **0 BREACH,
+0 LATENT, 12 DEFENDED**, the application answering 401 to every one. The
+BREACH half of P3 held; the LATENT half was wrong.
+
+windmill's policies carry `session.user` and no workspace, so no policy can
+name a tenant --- but windmill assigns usernames unique across the whole
+instance, so `u/alice/...` identifies one person in one workspace and the
+predicate excludes other workspaces as a side effect. The separation is
+**incidental**: it rests on a username guarantee made elsewhere in the system,
+not on a tenant predicate, and a change to that guarantee would remove it
+without editing a policy.
+
+### A retracted finding
+
+An earlier run reported **16 LATENT verdicts. They are withdrawn.** That run
+added a principal belonging to both workspaces, to create the colliding
+username the policies would fail to separate. Such a principal holds two
+tenants' credentials, which the threat model excludes, and the application
+correctly returned 200 because the access was legitimate. We then tested
+whether two distinct people can collide: they cannot, because windmill
+de-duplicates usernames instance-wide (`alice@one` and `alice@two` become
+`alice` and `alice2`). The condition is unreachable for the adversary modelled,
+so the finding does not stand.
+
+It is recorded rather than deleted because it is the clearest instance of this
+paper's own argument: the structural reading of the policies was correct, and
+the conclusion drawn from it was still wrong until it was executed.
+
+## P4 — **not yet tested**
+
+Requires E5 on the commercial CRM, which is not deployed.
+
+## P5 — **partially confirmed**
+
+The audit confirms `windmill_admin` is created `WITH BYPASSRLS` and that
+`is_crm_a_admin()` appears in 50 of the commercial CRM's policies. The operator
+principal was not exercised in E5, because the field study was scoped to the
+threat model's single-tenant adversary.

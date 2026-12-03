@@ -69,15 +69,23 @@ def _ok(response: httpx.Response, *allowed: int) -> bool:
     return response.status_code in allowed or response.status_code < 300
 
 
-#: One member added to every workspace. windmill generates a username per
-#: workspace from the email, so the same email yields the SAME username in
-#: both -- which is the condition under which its path-based policies stop
-#: distinguishing workspaces at all.
+#: A member added to every workspace. Off by default, and it must stay off for
+#: any measurement: such a member holds credentials for both tenants, which the
+#: threat model excludes, so using one as an attacker measures a legitimate
+#: access and not a breach.
+#:
+#: This was found the hard way. A run with this enabled produced 16 LATENT
+#: findings that were **retracted**: the application answered 200 because the
+#: principal really was a member of the other workspace. The condition those
+#: findings appeared to show -- two tenants whose members share a username --
+#: is not reachable for two distinct people, because windmill de-duplicates
+#: usernames globally (alice@one and alice@two become `alice` and `alice2`).
+#: The flag is kept, off, so the exclusion is visible rather than forgotten.
 SHARED_EMAIL = "user-shared@example.invalid"
 
 
 def bootstrap(base_url: str, tenants: tuple[str, ...] = ("t1", "t2"),
-              per_tenant: int = 2, shared_member: bool = True) -> Bootstrap:
+              per_tenant: int = 2, shared_member: bool = False) -> Bootstrap:
     """Create a workspace and a single-workspace member per tenant, seed
     markers each member can read, and build a request corpus.
 

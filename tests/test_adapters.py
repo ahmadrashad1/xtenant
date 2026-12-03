@@ -90,3 +90,16 @@ def test_every_adapter_declares_candidate_columns():
     for adapter in (CrmAAdapter(), WindmillAdapter(), DjangoCrmAdapter()):
         candidates = adapter.tenant_column_candidates()
         assert candidates and all(isinstance(c, str) for c in candidates)
+
+
+def test_windmill_bootstrap_does_not_add_a_member_of_two_workspaces():
+    """The threat model gives the adversary credentials for exactly ONE
+    tenant. A member of two workspaces holds both tenants' credentials, so
+    using one as an attacker measures something the threat model excludes --
+    and produced a LATENT finding that had to be retracted."""
+    import inspect
+
+    from xtenant.adapters import windmill_api
+    source = inspect.getsource(windmill_api)
+    assert "shared_member: bool = False" in source
+    assert "retracted" in source.lower()

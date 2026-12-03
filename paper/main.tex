@@ -259,6 +259,7 @@ different system is not a subject. The lesson generalises --- a count of
 pattern matches is evidence, never a classification.
 
 \subsection{E3: Structural audit}
+\label{sec:e3}
 
 Table~\ref{tab:e3} reports the audit of both subjects, read from live
 catalogues reconstructed by applying each subject's own migrations to a
@@ -373,42 +374,47 @@ registered as a prediction before the run.
 
 \subsection{E5: Field study}
 
-windmill was deployed with two workspaces, each with a member, provisioned and
-seeded through its own API inside a container with no network egress. Every
+windmill was deployed with two workspaces, each with one member, provisioned
+and seeded through its own API inside a container with no network egress. Every
 seeded marker was read back by its owning tenant before any measurement ran.
+The adversary is the threat model's: a principal holding credentials for
+exactly one workspace.
 
 Across \result{e5.windmill.findings} cross-tenant findings the oracle returned
-\result{e5.windmill.breach} \textsc{breach} and
-\result{e5.windmill.broken_feature} \textsc{broken-feature} verdicts: the
-application denied every cross-tenant request, with HTTP 401. The remaining
-verdicts split evenly --- \result{e5.windmill.defended} \textsc{defended} and
-\result{e5.windmill.latent} \textsc{latent}, the latter
-\result{e5.windmill.latent_read} on the read dimension and
-\result{e5.windmill.latent_write} on the write dimension.
+\result{e5.windmill.breach} \textsc{breach}, \result{e5.windmill.latent}
+\textsc{latent}, \result{e5.windmill.broken_feature} \textsc{broken-feature}
+and \result{e5.windmill.defended} \textsc{defended} verdicts. The application
+answered 401 to every request; the database exposed no foreign row and no
+foreign write reach. Both layers held.
 
-What determines the split is the finding. windmill's policies carry
-\texttt{session.user} and no workspace, so they separate workspaces only as a
-side effect of usernames differing. Two members with different usernames
-produce \textsc{defended}: the database denies the cross-workspace row because
-the path does not match the asker, not because it knows anything about
-workspaces. But windmill generates a username per workspace from the member's
-email, so one person added to two workspaces receives the \emph{same} username
-in both --- and under that condition the same path-based policies match rows in
-either workspace. The database then permits cross-tenant read and write, the
-application still denies, and every verdict becomes \textsc{latent}.
+\textbf{We report this as a negative result, and the explanation is the
+finding.} Section~\ref{sec:e3} establishes that windmill's policies carry
+\texttt{session.user} and no workspace, so no policy can name a tenant. They
+nonetheless deny cross-workspace rows, because windmill assigns usernames
+unique across the entire instance: a path such as \texttt{u/alice/\ldots}
+identifies one person in one workspace, so the predicate excludes other
+workspaces as a side effect. The separation is therefore \emph{incidental} ---
+it rests on a global username guarantee made elsewhere in the system rather
+than on any tenant predicate --- and a change to that guarantee would remove it
+without editing a policy.
 
-The database-layer isolation of this subject is therefore \emph{incidental}: it
-holds while usernames do not coincide across workspaces, and a single member of
-two workspaces removes it. No tool observing only HTTP responses could report
-this, because the application's answer is 401 either way --- which is the
-entire argument for measuring the second layer.
+\textbf{A retracted result.} An earlier run of this experiment reported
+16 \textsc{latent} verdicts, and we withdraw them. That run added a principal
+belonging to both workspaces in order to produce the colliding username the
+policies would fail to separate. Such a principal holds two tenants'
+credentials, which our threat model excludes, and the application correctly
+returned 200 because the access was legitimate. We then tested whether two
+distinct people can collide and found they cannot: windmill de-duplicates
+usernames instance-wide. The condition is unreachable for the adversary we
+model. We record the retraction because a reader is entitled to know which
+findings were withdrawn and why, and because it illustrates this paper's own
+argument --- the structural reading of the policies was right, and the
+conclusion drawn from it was still wrong until it was executed.
 
-We registered a prediction before this ran: that windmill's exposure would be
-mostly \textsc{latent} with few or no \textsc{breach} verdicts. The
-\textsc{breach} half held. The \textsc{latent} half did not hold as written,
-because we had not anticipated that distinct usernames would make the database
-deny. We report the prediction as registered rather than restating it to match
-the result.
+Consequently the \textsc{latent} class is demonstrated in this paper on the
+seeded fault set of \S\,VI-D, where the database permits what the application
+refuses, and \emph{not} in the field study. Whether it occurs in deployed
+systems is open, and one subject answering no is weak evidence either way.
 
 \subsection{E6: Ablation}
 

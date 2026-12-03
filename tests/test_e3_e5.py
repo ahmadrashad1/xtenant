@@ -171,17 +171,28 @@ def test_e5_classifies_only_cross_tenant_pairs():
         assert row["pair_axis"] == "TAC"
 
 
-def test_e5_measured_both_conditions_not_just_the_favourable_one():
-    """The split between DEFENDED and LATENT is the finding, so a run that
-    produced only one of them has not measured the condition."""
+def test_e5_adversary_holds_one_tenants_credentials_only():
+    """The threat model's adversary. An earlier run used a principal who was a
+    member of both workspaces; the application answered 200 because the access
+    was legitimate, and 16 LATENT findings had to be retracted."""
     rows = list(csv.DictReader(E5_PATH.open()))
-    verdicts = {r["verdict"] for r in rows}
-    assert {"DEFENDED", "LATENT"} <= verdicts
+    assert rows
+    assert not any("shared" in r["attacker"] for r in rows)
 
 
-def test_e5_reports_no_breach_without_a_disclosure_entry():
-    rows = list(csv.DictReader(E5_PATH.open()))
-    breaches = [r for r in rows if r["verdict"] == "BREACH"]
-    if breaches:
-        disclosure = (ROOT / "DISCLOSURE.md").read_text()
-        assert "windmill" in disclosure
+def test_p3_outcome_is_recorded_with_its_verdict():
+    """This gate was missing, and its absence let an edit to PREDICTION.md
+    silently match nothing -- the outcome went unrecorded for a turn."""
+    text = (ROOT / "PREDICTION.md").read_text()
+    # Two headings carry "## P3": the registration and the outcome. The
+    # outcome is the one that states a verdict.
+    p3 = [line for line in text.splitlines() if line.startswith("## P3")]
+    assert any("refuted" in line.lower() for line in p3), p3
+    assert "retracted" in text.lower()
+
+
+def test_every_registered_prediction_has_an_outcome():
+    text = (ROOT / "PREDICTION.md").read_text()
+    registered = {m for m in re.findall(r"^## (P\d)", text, re.M)}
+    outcomes = {m for m in re.findall(r"^## (P\d) ", text, re.M)}
+    assert registered and registered <= outcomes

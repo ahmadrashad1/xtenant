@@ -2,8 +2,8 @@
  "resource": "resource",
  "verdict": "DEFENDED",
  "dimension": "write",
- "attacker": "windmill-t2",
- "victim": "windmill-t1",
+ "attacker": "windmill-t1",
+ "victim": "windmill-t2",
  "app": {
   "status": 401,
   "permitted": false,
