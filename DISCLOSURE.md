@@ -5,7 +5,7 @@ status, and nothing about a third-party system reaches the paper until the
 entry says it has been disclosed. The base paper followed CNA practice for its
 54 zero-days; this work follows the same practice for the same reason.
 
-## Status: disclosure owed (windmill) -- not yet sent
+## Status: reported to windmill (GHSA-pg6g-prcc-g44v), awaiting response
 
 The E3 results in `results/` are **architectural measurements, not
 vulnerability claims**. That windmill's policies do not bind the workspace is a
@@ -32,7 +32,7 @@ the maintainers' response, and the date the paper may describe it. A
 
 ## windmill -- database-layer exposure of folder and membership rows
 
-**Status:** drafted 3 Dec 2026, **not yet sent**. Sending is the author's action.
+**Status:** reported 3 Dec 2026 through windmill's private vulnerability reporting as **GHSA-pg6g-prcc-g44v** (https://github.com/windmill-labs/windmill/security/advisories/GHSA-pg6g-prcc-g44v). Awaiting maintainer response. The paper may describe the finding only after a response or the agreed timeline.
 
 **Summary.** A workspace member, holding credentials for one workspace only,
 can read the folder and membership rows of another workspace when connected
