@@ -51,6 +51,10 @@ class Seeded:
 class Bootstrap:
     principals: list[Principal]
     tokens: dict[str, str]
+    #: principal id -> the subject's own view of that member's identity
+    #: (`/users/whoami`): username, groups, folders. The database probe applies
+    #: exactly this, so it measures what windmill itself would set.
+    identities: dict[str, dict] = field(default_factory=dict)
     markers: dict[str, list[str]] = field(default_factory=dict)
     corpus: list[Request] = field(default_factory=list)
     seeded: list[Seeded] = field(default_factory=list)
@@ -157,8 +161,26 @@ def bootstrap(base_url: str, tenants: tuple[str, ...] = ("t1", "t2"),
                            principals, tokens, markers, corpus, seeded)
 
     _verify_readable(client, base_url, tokens, seeded)
+
+    identities: dict[str, dict] = {}
+    for principal in principals:
+        headers = {"Authorization": f"Bearer {tokens[principal.id]}"}
+        view = client.get(
+            f"{base_url}/api/w/{principal.tenant}/users/whoami", headers=headers)
+        if view.status_code != 200:
+            raise BootstrapError(
+                f"cannot read {principal.id}'s identity: {view.status_code}")
+        identities[principal.id] = json.loads(view.text)
+
+        # The endpoints that the finding concerns: folders and membership.
+        for path, resource in (("folders/list", "folder"),
+                               ("users/list", "usr_to_group")):
+            corpus.append(Request(
+                method="GET", path=f"/api/w/{principal.tenant}/{path}",
+                principal_id=principal.id, resource=resource))
+
     return Bootstrap(principals=principals, tokens=tokens, markers=markers,
-                     corpus=corpus, seeded=seeded)
+                     corpus=corpus, seeded=seeded, identities=identities)
 
 
 def _verify_readable(client: httpx.Client, base_url: str,

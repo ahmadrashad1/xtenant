@@ -187,6 +187,13 @@ def run_e5(subject: str, dsn: str, base_url: str, corpus_path: str,
     if supplied is None and hasattr(adapter, "bootstrap"):
         provisioned = adapter.bootstrap(base_url)
         principals, corpus = provisioned.principals, provisioned.corpus
+        # Evidence from an earlier run is removed first: a stale file left
+        # beside a new result is how a retracted finding survives unmarked.
+        import shutil  # noqa: PLC0415
+        stale = out_dir / "evidence"
+        if stale.exists():
+            for old in stale.glob(f"E5-{subject}-*.json"):
+                old.unlink()
     else:
         corpus = supplied or []
         principals = provision(adapter, tenants=2, roles_per_tenant=1,

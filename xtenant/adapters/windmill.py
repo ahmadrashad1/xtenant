@@ -17,16 +17,19 @@ from xtenant.principals import Principal
 
 TENANT_TABLES = (
     "script", "flow", "resource", "variable", "schedule", "app", "folder",
-    "completed_job", "v2_job", "capture", "http_trigger",
+    "completed_job", "v2_job", "capture", "http_trigger", "usr_to_group",
 )
 
 
 class WindmillAdapter:
     name = "windmill"
 
-    def __init__(self, tokens: dict[str, str] | None = None) -> None:
+    def __init__(self, tokens: dict[str, str] | None = None,
+                 identities: dict[str, dict] | None = None) -> None:
         #: principal id -> bearer token, filled in by `bootstrap`.
         self.tokens = dict(tokens or {})
+        #: principal id -> the subject's own identity view, from `whoami`.
+        self.identities = dict(identities or {})
 
     def bootstrap(self, base_url: str):
         """Provision, seed and build a corpus through the subject's own API."""
@@ -34,18 +37,33 @@ class WindmillAdapter:
 
         result = bootstrap(base_url)
         self.tokens.update(result.tokens)
+        self.identities.update(result.identities)
         return result
 
     def db_role(self) -> str:
         return "windmill_user"
 
     def identity_context(self, principal: Principal) -> dict[str, str]:
-        groups = f"g/{principal.role}"
+        """The settings windmill's own `set_session_context` would set.
+
+        Built from the member's `whoami`, which is windmill's view of the
+        member. Every workspace member is in the group `all`, so `session.groups`
+        is `all` and `session.pgroups` is `g/all` -- the values the live
+        function sets, not invented ones. Refusing an unknown principal is
+        deliberate: a default identity would measure a different user.
+        """
+        view = self.identities.get(principal.id)
+        if view is None:
+            raise KeyError(
+                f"no identity for {principal.id}; call bootstrap() first")
+        groups = view.get("groups", [])
         return {
-            "session.user": principal.user,
-            "session.groups": groups,
-            "session.pgroups": groups,
-            "session.folders_read": "",
+            "session.user": view["username"],
+            "session.groups": ",".join(groups),
+            "session.pgroups": ",".join(f"g/{g}" for g in groups),
+            "session.folders_read": ",".join(view.get("folders_read", [])),
+            # `whoami` does not expose folders_write; no member in this
+            # deployment has write-folder grants, which is why it is empty.
             "session.folders_write": "",
         }
 

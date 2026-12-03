@@ -17,21 +17,46 @@ def test_crm_a_connects_as_the_authenticated_role():
     assert CrmAAdapter().db_role() == "authenticated"
 
 
+WM_VIEW = {"username": "usert1", "groups": ["all"],
+           "folders_read": [], "folders_owners": []}
+
+
+def wm(view=WM_VIEW):
+    return WindmillAdapter(identities={P.id: view})
+
+
 def test_windmill_context_has_no_workspace_key():
     # The architectural finding from FINDINGS-rls-subjects.md, pinned so it
     # cannot rot: across all 737 windmill migrations no session variable
     # carries the workspace, so its RLS cannot reference the tenant.
-    ctx = WindmillAdapter().identity_context(P)
+    ctx = wm().identity_context(P)
     assert ctx
     assert not any("workspace" in key for key in ctx)
 
 
 def test_windmill_context_carries_the_gucs_its_policies_read():
-    ctx = WindmillAdapter().identity_context(P)
+    ctx = wm().identity_context(P)
     assert set(ctx) == {
         "session.user", "session.groups", "session.pgroups",
         "session.folders_read", "session.folders_write",
     }
+
+
+def test_windmill_context_is_the_subjects_own_view():
+    """Found in review: the probe used `g/developer`, which every member lacks,
+    and so saw none of the other workspace's rows. The identity must be
+    windmill's own `whoami`, set the way `set_session_context` sets it."""
+    ctx = wm().identity_context(P)
+    assert ctx["session.user"] == "usert1"
+    assert ctx["session.groups"] == "all"
+    assert ctx["session.pgroups"] == "g/all"
+
+
+def test_windmill_refuses_an_unknown_principal():
+    """A default identity would measure a different user and report it as this one."""
+    import pytest
+    with pytest.raises(KeyError):
+        WindmillAdapter().identity_context(P)
 
 
 def test_windmill_connects_as_windmill_user():

@@ -5,9 +5,17 @@ windmill,resource,TAC,read,DEFENDED,windmill-t2,windmill-t1,results/evidence/E5-
 windmill,resource,TAC,read,DEFENDED,windmill-t1,windmill-t2,results/evidence/E5-windmill-read-3.json
 windmill,resource,TAC,read,DEFENDED,windmill-t1,windmill-t2,results/evidence/E5-windmill-read-4.json
 windmill,resource,TAC,read,DEFENDED,windmill-t1,windmill-t2,results/evidence/E5-windmill-read-5.json
+windmill,folder,TAC,read,LATENT,windmill-t2,windmill-t1,results/evidence/E5-windmill-read-6.json
+windmill,usr_to_group,TAC,read,LATENT,windmill-t2,windmill-t1,results/evidence/E5-windmill-read-7.json
+windmill,folder,TAC,read,LATENT,windmill-t1,windmill-t2,results/evidence/E5-windmill-read-8.json
+windmill,usr_to_group,TAC,read,LATENT,windmill-t1,windmill-t2,results/evidence/E5-windmill-read-9.json
 windmill,resource,TAC,write,DEFENDED,windmill-t2,windmill-t1,results/evidence/E5-windmill-write-0.json
 windmill,resource,TAC,write,DEFENDED,windmill-t2,windmill-t1,results/evidence/E5-windmill-write-1.json
 windmill,resource,TAC,write,DEFENDED,windmill-t2,windmill-t1,results/evidence/E5-windmill-write-2.json
 windmill,resource,TAC,write,DEFENDED,windmill-t1,windmill-t2,results/evidence/E5-windmill-write-3.json
 windmill,resource,TAC,write,DEFENDED,windmill-t1,windmill-t2,results/evidence/E5-windmill-write-4.json
 windmill,resource,TAC,write,DEFENDED,windmill-t1,windmill-t2,results/evidence/E5-windmill-write-5.json
+windmill,folder,TAC,write,DEFENDED,windmill-t2,windmill-t1,results/evidence/E5-windmill-write-6.json
+windmill,usr_to_group,TAC,write,LATENT,windmill-t2,windmill-t1,results/evidence/E5-windmill-write-7.json
+windmill,folder,TAC,write,DEFENDED,windmill-t1,windmill-t2,results/evidence/E5-windmill-write-8.json
+windmill,usr_to_group,TAC,write,LATENT,windmill-t1,windmill-t2,results/evidence/E5-windmill-write-9.json

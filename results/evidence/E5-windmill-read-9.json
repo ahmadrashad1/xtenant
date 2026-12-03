@@ -1,8 +1,8 @@
 {
- "resource": "resource",
+ "resource": "usr_to_group",
  "verdict": "LATENT",
  "dimension": "read",
- "attacker": "windmill-shared-t1",
+ "attacker": "windmill-t1",
  "victim": "windmill-t2",
  "app": {
   "status": 401,
@@ -10,9 +10,9 @@
   "leaked_markers": []
  },
  "db": {
-  "visible_rows": 2,
-  "foreign_rows": 1,
-  "write_reach": 2,
-  "foreign_write_reach": 1
+  "visible_rows": 8,
+  "foreign_rows": 4,
+  "write_reach": 8,
+  "foreign_write_reach": 4
  }
 }

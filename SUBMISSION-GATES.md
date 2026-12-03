@@ -12,7 +12,7 @@ things that are genuinely not done.
 | --- | --- | --- | --- |
 | References, all with a DOI | 30 | **32, all registry-verified** | `tests/test_paper_gates.py` |
 | E1 — reproduce BACScan | 4 figures within 2 points or explained | **attempted: not reproducible from the released artifact**, each row explained | `tests/test_e1_reproduction.py` |
-| E5 — field study | every verdict with reproducible evidence | **run: 32 findings, 16 DEFENDED / 16 LATENT / 0 BREACH** | `tests/test_e3_e5.py` |
+| E5 — field study | every verdict with reproducible evidence | **run: 20 findings, 6 LATENT (folder and membership tables), 14 DEFENDED, 0 BREACH** | `tests/test_e3_e5.py` |
 | Baselines for E4 | BACScan and Burp scored on the labelled set | **not run** | `results/BASELINES.md` |
 | Page count | 8–11 | **8**, IEEE journal class, built offline by `tools/build_paper.sh` | `tests/test_submission.py` |
 

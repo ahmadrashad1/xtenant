@@ -70,39 +70,38 @@ The database probe detected F1-F4 and not F5. `results/E4-fixture.csv`.
 ## P2 — **confirmed as an analytical result, not a measurement**
 
 With no database verdict the oracle produces no finding of any class, so
-`LATENT` cannot be emitted. Demonstrated by the oracle's construction
-(`tests/test_e4_e6.py::test_p2_latent_is_unreachable_without_the_database_layer`),
-not by a count, and the paper says so.
+`LATENT` cannot be emitted. Demonstrated by the oracle's construction, not by a
+count (`tests/test_e4_e6.py::test_p2_latent_is_unreachable_without_the_database_layer`).
 
-## P3 — **refuted**
+## P3 — **partly confirmed (revised)**
 
-E5 measured 12 cross-tenant findings against a deployed windmill: **0 BREACH,
-0 LATENT, 12 DEFENDED**, the application answering 401 to every one. The
-BREACH half of P3 held; the LATENT half was wrong.
+Registered: windmill's exposure would be mostly `LATENT`, with few or no
+`BREACH`.
 
-windmill's policies carry `session.user` and no workspace, so no policy can
-name a tenant --- but windmill assigns usernames unique across the whole
-instance, so `u/alice/...` identifies one person in one workspace and the
-predicate excludes other workspaces as a side effect. The separation is
-**incidental**: it rests on a username guarantee made elsewhere in the system,
-not on a tenant predicate, and a change to that guarantee would remove it
-without editing a policy.
+Measured (`results/E5-windmill.csv`, 20 findings, identity taken from the
+subject's own `whoami`): **6 `LATENT`, 14 `DEFENDED`, 0 `BREACH`**. The
+application answered 401 to every request.
 
-### A retracted finding
+- The `LATENT` verdicts exist: they are the database-layer exposure of
+  folder and membership rows to a single-workspace member.
+- They are not mostly-LATENT: all six are on two tables, and the resource
+  tables the corpus was built around are `DEFENDED`.
+- `BREACH` did not occur, as registered.
 
-An earlier run reported **16 LATENT verdicts. They are withdrawn.** That run
-added a principal belonging to both workspaces, to create the colliding
-username the policies would fail to separate. Such a principal holds two
-tenants' credentials, which the threat model excludes, and the application
-correctly returned 200 because the access was legitimate. We then tested
-whether two distinct people can collide: they cannot, because windmill
-de-duplicates usernames instance-wide (`alice@one` and `alice@two` become
-`alice` and `alice2`). The condition is unreachable for the adversary modelled,
-so the finding does not stand.
+### Superseded measurements (kept, not deleted)
 
-It is recorded rather than deleted because it is the clearest instance of this
-paper's own argument: the structural reading of the policies was correct, and
-the conclusion drawn from it was still wrong until it was executed.
+Two earlier E5 results are withdrawn:
+
+1. **16 `LATENT` on resource tables** — the attacker held credentials for two
+   workspaces, which the threat model excludes. Retracted.
+2. **12 `DEFENDED`, "both layers held"** — the database probe applied an
+   invented group (`g/developer`) that no member has, so it saw nothing foreign
+   and could not detect the exposure above. Superseded by the measurement
+   against the subject's own identity.
+
+Both are recorded because they show how a conclusion can be right in form and
+wrong in substance. The second in particular was reported as a negative result
+before it was checked against the subject's own view of the identity.
 
 ## P4 — **not yet tested**
 
@@ -110,7 +109,6 @@ Requires E5 on the commercial CRM, which is not deployed.
 
 ## P5 — **partially confirmed**
 
-The audit confirms `windmill_admin` is created `WITH BYPASSRLS` and that
+The audit confirms `windmill_admin` is created `WITH BYPASSRLS`, and that
 `is_crm_a_admin()` appears in 50 of the commercial CRM's policies. The operator
-principal was not exercised in E5, because the field study was scoped to the
-threat model's single-tenant adversary.
+principal was not exercised in E5.

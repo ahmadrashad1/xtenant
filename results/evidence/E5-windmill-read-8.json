@@ -1,6 +1,6 @@
 {
- "resource": "resource",
- "verdict": "DEFENDED",
+ "resource": "folder",
+ "verdict": "LATENT",
  "dimension": "read",
  "attacker": "windmill-t1",
  "victim": "windmill-t2",
@@ -10,9 +10,9 @@
   "leaked_markers": []
  },
  "db": {
-  "visible_rows": 2,
-  "foreign_rows": 0,
-  "write_reach": 2,
+  "visible_rows": 3,
+  "foreign_rows": 3,
+  "write_reach": 0,
   "foreign_write_reach": 0
  }
 }

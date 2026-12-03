@@ -14,8 +14,8 @@
 Multi-Tenant SaaS}
 \author{Basharat~Hussain and Ahmad~Rashad~Mojeeb%
 \thanks{The authors are with the Department of Computing, National University
-of Computer and Emerging Sciences, Islamabad, Pakistan (corresponding author:
-B. Hussain, e-mail: basharat.hussain.v@isb.nu.edu.pk).}}
+of Computer and Emerging Sciences, Islamabad, Pakistan. Corresponding author:
+B. Hussain.}}
 \maketitle
 
 \begin{abstract}
@@ -585,41 +585,53 @@ seeded marker was read back by its owning tenant before any measurement ran.
 The adversary is the threat model's: a principal holding credentials for
 exactly one workspace.
 
+The database probe applies each member's identity exactly as windmill sets it.
+We obtained that identity from the subject's own \texttt{whoami} endpoint, which
+reports the member in the group \texttt{all}, and the policies read it through
+\texttt{session.groups} and \texttt{session.pgroups}. An earlier version of the
+probe supplied a plausible but invented group, saw nothing foreign, and
+reported the database as isolating; that version is superseded.
+
 Across \result{e5.windmill.findings} cross-tenant findings the oracle returned
-\result{e5.windmill.breach} \textsc{breach}, \result{e5.windmill.latent}
-\textsc{latent}, \result{e5.windmill.broken_feature} \textsc{broken-feature}
-and \result{e5.windmill.defended} \textsc{defended} verdicts. The application
-answered 401 to every request; the database exposed no foreign row and no
-foreign write reach. Both layers held.
+\result{e5.windmill.latent} \textsc{latent},
+\result{e5.windmill.defended} \textsc{defended} and
+\result{e5.windmill.breach} \textsc{breach} verdicts. The application answered
+401 to every request. The \textsc{latent} verdicts are on two tables:
 
-\textbf{We report this as a negative result, and the explanation is the
-finding.} Section~\ref{sec:e3} establishes that windmill's policies carry
-\texttt{session.user} and no workspace, so no policy can name a tenant. They
-nonetheless deny cross-workspace rows, because windmill assigns usernames
-unique across the entire instance: a path such as \texttt{u/alice/\ldots}
-identifies one person in one workspace, so the predicate excludes other
-workspaces as a side effect. The separation is therefore \emph{incidental} ---
-it rests on a global username guarantee made elsewhere in the system rather
-than on any tenant predicate --- and a change to that guarantee would remove it
-without editing a policy.
+\begin{itemize}
+\item \texttt{folder}: the database returns the other workspace's folders to a
+single-workspace member. Read exposure only; the database permits no foreign
+write.
+\item \texttt{usr\_to\_group}: the database returns the other workspace's
+membership rows, and permits the member to write them.
+\end{itemize}
 
-\textbf{A retracted result.} An earlier run of this experiment reported
-16 \textsc{latent} verdicts, and we withdraw them. That run added a principal
-belonging to both workspaces in order to produce the colliding username the
-policies would fail to separate. Such a principal holds two tenants'
-credentials, which our threat model excludes, and the application correctly
-returned 200 because the access was legitimate. We then tested whether two
-distinct people can collide and found they cannot: windmill de-duplicates
-usernames instance-wide. The condition is unreachable for the adversary we
-model. We record the retraction because a reader is entitled to know which
-findings were withdrawn and why, and because it illustrates this paper's own
-argument --- the structural reading of the policies was right, and the
-conclusion drawn from it was still wrong until it was executed.
+The resource tables, which the corpus was built around, are \textsc{defended}
+on both dimensions. The cause is the group the policies key on: every member of
+every workspace belongs to \texttt{all}, and the membership table's policy is
+\texttt{USING (true)} for ordinary users, so the database does not separate
+workspaces for those two tables. The structural audit flags the same tables as
+having a tenant column without a binding policy, which is the screen agreeing
+with the measurement.
 
-Consequently the \textsc{latent} class is demonstrated in this paper on the
-seeded fault set of \S\,VI-D, where the database permits what the application
-refuses, and \emph{not} in the field study. Whether it occurs in deployed
-systems is open, and one subject answering no is weak evidence either way.
+This is the case the threat model excludes from silence: a single-workspace
+member reads information about another tenant's folders and membership while
+the application refuses. It is a database-layer exposure, not an application
+data leak, and we report it as \textsc{latent}. Before this paper is public the
+finding will be reported to windmill's maintainers; the disclosure record is in
+\texttt{DISCLOSURE.md}, and the paper will not be submitted without that record
+being complete.
+
+\textbf{What this does not show.} It is one deployment, one version, two
+workspaces, and a corpus of four endpoints. We have not measured windmill's
+behaviour under its other configurations, and we have not established why its
+username scheme behaves as it does; an earlier explanation that rested on
+username uniqueness was not verified and is withdrawn.
+
+\textbf{A retracted result.} An earlier run reported 16 \textsc{latent}
+verdicts on the resource tables. Those were withdrawn: the principal used
+belonged to both workspaces, which the threat model excludes. The current
+findings come from single-workspace members only.
 
 \subsection{E6: Ablation}
 
@@ -701,8 +713,9 @@ owner --- commonly the role that ran the migrations --- bypasses every policy.
 
 \textbf{Carry the tenant into the database explicitly.} A policy cannot
 constrain a tenant the database is never told about. One subject's policies
-read only the user, and are correct today because of a username guarantee made
-elsewhere; that is a dependency, not a control.
+read only the user and the group the user belongs to, and the group every member
+shares is enough to reach another tenant's folder listing; that is a dependency,
+not a control.
 
 \textbf{Scope identity to the transaction.} Setting the tenant with
 \texttt{set\_config(\ldots, false)} on a pooled connection lets one request's
@@ -810,13 +823,15 @@ watches only HTTP responses would report that.
 \section*{Ethics and Disclosure}
 
 No real personal data was used at any stage; every tenant, user and record was
-synthetic and generated from a seed. Every subject ran in a container on a
-network with no route to the internet. No finding in this paper is a claim
-that a deployed system is vulnerable: the field study returned no
-\textsc{breach} verdict, and the structural findings describe where each
-system's tenant boundary rests rather than a way to cross it. A disclosure
-record is kept with the artifact, and any future cross-tenant finding against
-a third-party system will be reported to its maintainers before publication.
+synthetic and generated from a seed. The deployed subject ran in a container on
+a network with no route to the internet; the Django-CRM schema was produced by
+its own migrator with host networking, which serves no requests. The field study
+found a database-layer exposure in a third-party system (\S\,VI-E): a
+single-workspace member can read another workspace's folder and membership
+rows while the application refuses. It is not an application data leak, and
+it is reported to the system's maintainers before this paper is published. The
+disclosure record is \texttt{DISCLOSURE.md} in the artifact, and the paper is
+not to be submitted until that record is complete.
 
 \section*{Data Availability}
 

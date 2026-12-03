@@ -187,7 +187,8 @@ def test_p3_outcome_is_recorded_with_its_verdict():
     # Two headings carry "## P3": the registration and the outcome. The
     # outcome is the one that states a verdict.
     p3 = [line for line in text.splitlines() if line.startswith("## P3")]
-    assert any("refuted" in line.lower() for line in p3), p3
+    assert any("partly confirmed" in line.lower() for line in p3), p3
+    assert "superseded" in text.lower()
     assert "retracted" in text.lower()
 
 
@@ -196,3 +197,16 @@ def test_every_registered_prediction_has_an_outcome():
     registered = {m for m in re.findall(r"^## (P\d)", text, re.M)}
     outcomes = {m for m in re.findall(r"^## (P\d) ", text, re.M)}
     assert registered and registered <= outcomes
+
+
+def test_e5_finding_is_on_the_tables_the_mechanism_predicts():
+    """The LATENT verdicts must sit where the usr_to_group / group 'all'
+    mechanism predicts, not on the resource tables the corpus was built for."""
+    rows = list(csv.DictReader(E5_PATH.open()))
+    latent_tables = {r["resource"] for r in rows if r["verdict"] == "LATENT"}
+    assert latent_tables <= {"folder", "usr_to_group"}
+
+
+def test_e5_findings_are_attributed_to_single_workspace_members():
+    rows = list(csv.DictReader(E5_PATH.open()))
+    assert all("shared" not in r["attacker"] for r in rows)
