@@ -247,7 +247,9 @@ operator at all, not as a defect.
 principal pair.}
 \label{tab:oracle}
 \centering
-\begin{tabular}{llll}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllp{2.7cm}@{}}
 \toprule
 Application & Database & Verdict & Meaning \\
 \midrule
@@ -439,7 +441,7 @@ applications rather than the rule.
 \subsection{E3: Structural audit}
 \label{sec:e3}
 
-Table~\ref{tab:e3} reports the audit of both subjects, read from live
+Table~\ref{tab:e3} reports the audit of all three subjects, read from live
 catalogues reconstructed by applying each subject's own migrations to a
 disposable database.
 
@@ -483,7 +485,7 @@ the tenant in \result{e3.djangocrm.tenant_bound} of
 so in \result{e3.crm_a.tenant_bound} of \result{e3.crm_a.policies}. windmill
 does so in \result{e3.windmill.tenant_bound} of \result{e3.windmill.policies},
 and as \S V records, inspecting those three shows the workspace serving as a
-lookup key rather than as an authorisation condition. The first two enable
+lookup key rather than as an authorisation condition. windmill and the commercial CRM enable
 row-level security on \result{e3.windmill.rls_enabled} tables each and are
 still not comparable in what those policies do.
 
