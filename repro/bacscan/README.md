@@ -23,12 +23,37 @@ reserved. It may be cloned and run as a baseline and it must be cited. It may
 read-only into a gitignored directory and never patches it; if a change proves
 necessary, written permission from the authors is required first.
 
-## Status
+## Status: not reproducible from the released artifact
 
-**Not yet run.** `results/E1-bacscan-reproduction.csv` does not exist, and
-until it does the paper cannot cite E1 — `tools/check_consistency.py` fails any
-`\result{}` macro with no backing results file, which is the mechanism that
-keeps an unrun experiment out of the manuscript.
+Attempted on 3 Dec 2026 against `LFYSec/BACScan` at its default branch.
 
-What it needs: the artifact, Elasticsearch, Playwright Chromium, and its 20
-subject applications, each in a disposable container with no network egress.
+The published figures cannot be reproduced from the released artifact, and the
+reason is stated by its authors in its own README:
+
+> The crawling component is treated as an independent work and will be
+> open-sourced separately. As a result, the crawler currently used in BACScan
+> is a simplified version. For the false negatives caused by limited crawler
+> coverage, we use `add_node.py` to manually backfill missed requests and
+> supplement the IDDG.
+
+Three further facts, each checked in the clone:
+
+- `target.json` configures **one** of the twenty subject applications
+  (`memos`), at a private address.
+- `auth/` holds session configuration for that one subject only.
+- No ground-truth labels, CVE list or subject manifest is included.
+
+So the crawler that produced the published figures is not released, a
+human-in-the-loop step compensates for the one that is, and the evaluation set
+is absent. Running the released tool would measure a different tool on a
+different set, and reporting that as a reproduction would be wrong.
+
+This is not a criticism of the authors, who disclosed the difference plainly.
+It is a statement of what a reader can and cannot verify, recorded in
+`results/E1-bacscan-reproduction.csv` with every row marked
+`not reproducible from artifact` and the reason in full.
+
+## What would close this
+
+The authors' full crawler, once released, plus the subject manifest and labels.
+The harness in `run.sh` is ready for it.

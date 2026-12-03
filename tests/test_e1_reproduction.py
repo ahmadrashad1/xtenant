@@ -56,3 +56,29 @@ def test_every_published_figure_within_two_points_or_explained():
     assert [r for r in rows]
     assert all(within_two_points_or_explained(r) for r in rows)
     assert {(r["set"], r["metric"]) for r in rows} == set(PUBLISHED)
+
+
+def test_an_unreproducible_figure_is_marked_as_such_not_as_measured():
+    """A row with no measurement must say why, in a status a reader cannot
+    mistake for a reproduction."""
+    for row in csv.DictReader(CSV_PATH.open()):
+        if not row["measured"]:
+            assert row["status"] == "not reproducible from artifact"
+            assert len(row["explanation"]) > 40
+
+
+def test_paper_does_not_claim_to_have_reproduced_the_base_method():
+    rows = list(csv.DictReader(CSV_PATH.open()))
+    if any(r["status"] == "not reproducible from artifact" for r in rows):
+        tex = (ROOT / "paper" / "main.tex").read_text()
+        section = tex[tex.index("subsection{E1"):tex.index("subsection{E2")]
+        assert "reproduced the" not in section.lower()
+        assert "cannot be reproduced" in section.lower()
+
+
+def test_e1_quotes_the_artifacts_own_statement_of_the_difference():
+    """The reason is the authors' disclosure, so the record cites it rather
+    than characterising it."""
+    readme = (ROOT / "repro" / "bacscan" / "README.md").read_text()
+    assert "simplified version" in readme
+    assert "add_node.py" in readme

@@ -24,8 +24,34 @@ def _commit_time(path: str) -> int:
     return int(out)
 
 
-def test_prediction_committed_before_ablation_results():
-    assert _commit_time("PREDICTION.md") <= _commit_time("results/E6-fixture.csv")
+def _registration(path: str) -> tuple[str, int]:
+    """The commit that first added `path`, and its time."""
+    out = subprocess.run(
+        ["git", "log", "--diff-filter=A", "--format=%H %ct", "--", path],
+        cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
+    assert out, f"{path} was never committed"
+    return out[-2], int(out[-1])
+
+
+def test_prediction_registered_before_ablation_results():
+    """Registration is the commit that ADDED the file, not its latest edit:
+    appending outcomes after a run is correct practice, and comparing the
+    latest commit made that read as registering late."""
+    _, registered = _registration("PREDICTION.md")
+    assert registered <= _commit_time("results/E6-fixture.csv")
+
+
+def test_registered_predictions_are_unchanged_since_registration():
+    """The stronger guarantee: everything above `# Outcomes` is byte-identical
+    to the registration commit. Outcomes may be appended; predictions may not
+    be edited to fit the result."""
+    commit, _ = _registration("PREDICTION.md")
+    registered = subprocess.run(
+        ["git", "show", f"{commit}:PREDICTION.md"], cwd=ROOT,
+        capture_output=True, text=True, check=True).stdout
+    current = (ROOT / "PREDICTION.md").read_text()
+    head = current.split("\n---\n\n# Outcomes", 1)[0]
+    assert head.rstrip() == registered.rstrip()
 
 
 def test_e4_covers_every_fault_in_the_catalogue():

@@ -241,11 +241,22 @@ and a marker echoed by an error page is not a leak either.
 
 \subsection{E1: Reproducing the base method}
 
-Not yet performed. The harness is published with the artifact, and the figures
-to be reproduced are recorded in it. We state this rather than omit the
-subsection: the claim that our instrument finds what the base method cannot is
-weaker until the base method has been run by us, and we do not want a reader to
-discover the gap by its absence.
+We attempted to reproduce the base method's published precision and recall
+before extending it. Its published figures cannot be reproduced from the
+released artifact, for a reason its authors state in its own documentation:
+the released crawler is ``a simplified version'' of the one used for the
+paper, and false negatives from its limited coverage are compensated by
+manually backfilling missed requests. The artifact also configures one of the
+twenty subject applications and includes no ground-truth labels.
+
+Running the released tool would therefore measure a different crawler, with a
+human-in-the-loop correction, on a different evaluation set, and we do not
+report such a run as a reproduction. We record this as a statement of what a
+reader can verify rather than as a criticism: the authors disclosed the
+difference plainly, and the full crawler is announced for separate release.
+The consequence for this paper is that our comparison with the base method
+rests on its published description and figures, not on our own execution of
+it.
 
 \subsection{E2: How tenancy is enforced in the wild}
 
