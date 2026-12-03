@@ -44,6 +44,7 @@ obtain it themselves.
 
 | file | what it holds |
 | --- | --- |
+| `E7-zap-windmill.csv` | the OWASP ZAP baseline replay, its decision, and the marker ground truth |
 | `E1-bacscan-reproduction.csv` | the base method's published figures; every row marked not reproducible from the released artifact, with the reason |
 | `E3-windmill.csv` | structural audit of windmill, from its live catalogue |
 | `E3-crm_a.csv` | structural audit of the commercial CRM |

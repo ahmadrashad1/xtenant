@@ -1,39 +1,29 @@
 # Baseline status
 
-## What the field study established about HTTP-only tools
+## OWASP ZAP (access-control replay) -- run
 
-In E5 the application answered **401 to all 12** cross-tenant requests, and the
-database exposed no foreign row. Both layers held, so there was no exposure for
-any tool to find --- ours included. The field study therefore does **not**
-distinguish our instrument from an HTTP-only one, and we do not claim it does.
+`tools/run_zap_baseline.py` routes every field-study request through ZAP's proxy
+as the owning member, then as the other workspace's member, and applies the
+Autorize decision rule. Results: `E7-zap-windmill.csv`. ZAP flagged **0 of 10**
+replays as bypassed and no owner marker leaked. The application answered 401
+to every cross-workspace request, so an HTTP replay tool has nothing to find.
+This is the claim the paper makes, measured rather than argued. It is not a
+comparison of tools: ZAP sees only HTTP, and the exposure is at the database.
 
-Where the distinction is measured is the seeded fault set. There the database
-permits what the application refuses, which is the `LATENT` cell; a tool whose
-only signal is the HTTP response receives a refusal and reports nothing.
-`tests/test_e4_e6.py::test_p2_latent_is_unreachable_without_the_database_layer`
-shows the oracle cannot emit that verdict without a database verdict to pair.
+## Burp Suite Professional with Autorize -- not run
 
-## BACScan — not run
+Licensed commercial software; no licence is held. Not reported.
 
-Needs its artifact, Elasticsearch, Playwright Chromium and its own 20 subject
-applications. It also carries **no licence**, so it may be cloned, run and
-cited but never modified or redistributed; `repro/bacscan/run.sh` clones it
-read-only and asserts in a test that it contains no patching command.
+## BACScan -- not run
 
-Running it against our deployed subject would not produce the comparison
-either: the subject's application denies every cross-tenant request, so any
-black-box scanner correctly reports nothing, and the result would say nothing
-about the tool.
+Needs its artifact, Elasticsearch, Playwright, and the 20 applications it
+evaluated; its artifact configures one of them and ships no ground truth. It
+carries no licence, so it can be run and cited but not modified. Running it
+against windmill would measure a black-box scanner on a subject where every
+cross-tenant request is refused, which would again say nothing about the tool.
 
-## Burp Suite + Autorize — not run
+## What the field study established
 
-Burp Suite Professional is commercial, licensed software with a graphical
-interface. We do not have a licence, and we are not going to report a figure
-for a tool we did not run.
-
-## What this costs the paper
-
-The claim that our instrument reaches a class no baseline reaches is supported
-by the oracle's construction and by the seeded fault set, and is **not**
-supported by a head-to-head field comparison. §VI and §VII say so in those
-words.
+Both layers were measured on the same corpus. The database-layer `LATENT`
+verdicts (folder and membership rows) are invisible to the HTTP baseline by
+construction.

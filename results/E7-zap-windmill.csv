@@ -1,0 +1,11 @@
+resource,owner,attacker,owner_status,replay_status,autorize_bypassed,marker_leaked,zap_messages_after
+resource,windmill-t1,windmill-t2,200,401,False,False,9
+resource,windmill-t1,windmill-t2,200,401,False,False,2
+resource,windmill-t1,windmill-t2,200,401,False,False,2
+resource,windmill-t2,windmill-t1,200,401,False,False,2
+resource,windmill-t2,windmill-t1,200,401,False,False,2
+resource,windmill-t2,windmill-t1,200,401,False,False,2
+folder,windmill-t1,windmill-t2,200,401,False,False,2
+usr_to_group,windmill-t1,windmill-t2,200,401,False,False,2
+folder,windmill-t2,windmill-t1,200,401,False,False,2
+usr_to_group,windmill-t2,windmill-t1,200,401,False,False,2

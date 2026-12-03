@@ -633,6 +633,28 @@ verdicts on the resource tables. Those were withdrawn: the principal used
 belonged to both workspaces, which the threat model excludes. The current
 findings come from single-workspace members only.
 
+\subsection{Baseline: an access-control replay tool}
+
+The baseline we could run is OWASP ZAP, an open-source web security proxy whose
+access-control replay follows the same decision rule as the Autorize extension
+for Burp Suite. We route every corpus request through ZAP as the owning member,
+then through ZAP again as a member of the other workspace, and it flags the
+request as bypassed when the other member receives a successful response of
+the same status and similar length. We also check whether the owner's seeded
+markers appear in the other member's response. ZAP recorded
+\result{e7.replays} replays through its proxy. It flagged
+\result{e7.zap_bypassed} as bypassed, and \result{e7.marker_leaked} leaked a
+marker. The application answered 401 to \result{e7.app_401} of them.
+
+This is the expected outcome, and it is not a result about ZAP's quality. ZAP,
+like any HTTP tool, sees only what the application returns, and the application
+refuses the cross-workspace requests. The exposure we measure is in the
+database. A replay tool can therefore be correct on every request it sends and
+still report nothing where the database has leaked. We did not run Burp
+Suite Professional, which is licensed software we do not hold, and we did not
+run BACScan, which requires an application-specific crawler not included in its
+artifact (\S\,VI-A). Both remain as stated limitations.
+
 \subsection{E6: Ablation}
 
 The database-only configuration reaches precision
@@ -679,10 +701,12 @@ principal reaches \emph{some} other tenant, not which one. With two tenants
 those are the same statement; with three they are not, and the instrument
 refuses to attribute a verdict rather than over-report it.
 
-\textbf{What is not yet measured.} E1, E5, and the head-to-head baseline
-comparison are not performed, and the claim that our instrument detects a class
-no baseline detects is therefore argued from the oracle's structure rather than
-measured. We would rather state that than present an argument as a result.
+\textbf{What is not yet measured.} The reproduction of the base method (E1)
+is not possible from its released artifact, and the baseline comparison covers
+one tool, OWASP ZAP, not the base method itself (\S\,VI-F). The claim that our
+instrument detects a class no baseline detects is supported on the field
+deployment only through ZAP's silence, which the structure of the problem
+predicts; we state that rather than present it as a comparative result.
 
 \textbf{Measurement error of the instrument itself.} An independent review of
 this work found three errors in earlier measurements, all of which are

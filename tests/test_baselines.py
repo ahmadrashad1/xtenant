@@ -20,7 +20,8 @@ def test_bacscan_runner_never_modifies_the_artifact():
 
 def test_baselines_record_states_what_was_and_was_not_run():
     text = (RESULTS / "BASELINES.md").read_text().lower()
-    assert "http-only" in text
+    assert "zap" in text and "run" in text
+    assert "not run" in text
     assert "burp" in text
 
 

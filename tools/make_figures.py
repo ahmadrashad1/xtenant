@@ -75,6 +75,13 @@ def figures() -> dict[str, object]:
             out["e2.adjudicated.removed"] = len(adj["removed_from_group_A"])
             out["e2.adjudicated.A"] = len(adj["confirmed_group_A"])
 
+    e7 = _rows("E7-zap-windmill.csv")
+    if e7:
+        out["e7.replays"] = len(e7)
+        out["e7.zap_bypassed"] = sum(r["autorize_bypassed"] == "True" for r in e7)
+        out["e7.marker_leaked"] = sum(r["marker_leaked"] == "True" for r in e7)
+        out["e7.app_401"] = sum(r["replay_status"] == "401" for r in e7)
+
     e4 = _rows("E4-fixture.csv")
     if e4:
         faults = [r for r in e4 if r.get("is_control") != "True"]

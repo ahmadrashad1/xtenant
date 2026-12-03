@@ -63,5 +63,9 @@
  "e5.windmill.latent_write": 2,
  "e6.db_only.detected": 4,
  "e6.db_only.precision": 1.0,
- "e6.db_only.recall": 0.8
+ "e6.db_only.recall": 0.8,
+ "e7.app_401": 10,
+ "e7.marker_leaked": 0,
+ "e7.replays": 10,
+ "e7.zap_bypassed": 0
 }
