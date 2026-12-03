@@ -1,46 +1,26 @@
-% The one thing a reader must take from the design: the two layers are
-% measured independently and joined on a key. Nothing correlates an HTTP
-% request with the SQL it happened to cause.
-\begin{figure*}[t]
+% The workflow as a plain vertical flow. One column wide, no drawing package,
+% so it cannot overlap the text or a neighbouring float.
+\begin{figure}[t]
 \centering
-\begin{tikzpicture}[
-  font=\small,
-  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt,
-              minimum height=7mm},
-  lab/.style={font=\scriptsize, align=center},
-  arrow/.style={-{Latex[length=2mm]}, thick},
-]
-
-\node[box] (corpus) at (0,2.3) {captured corpus\\\scriptsize(one principal's requests)};
-\node[box] (lattice) at (0,0.7) {principal lattice\\\scriptsize(tenant, role, user)};
-
-\node[box, fill=black!4] (app) at (5.2,2.3)
-  {\textsc{app} probe\\\scriptsize replay as another principal};
-\node[box, fill=black!4] (db) at (5.2,0.7)
-  {\textsc{db} probe\\\scriptsize evaluate policy as the app's role};
-
-\node[box, fill=black!8] (oracle) at (10.4,1.5)
-  {four-cell oracle\\\scriptsize joined on (resource, ordered pair)};
-\node[box] (verdict) at (10.4,-0.1)
-  {\scriptsize\textsc{defended} $\cdot$ \textsc{latent} $\cdot$
-   \textsc{broken-feature} $\cdot$ \textsc{breach}};
-
-\draw[arrow] (corpus) -- (app);
-\draw[arrow] (lattice) -- (db);
-\draw[arrow] (lattice.east) -- ++(0.6,0) |- (app.west);
-\draw[arrow] (app.east) -- node[lab, above, sloped] {permits / denies} (oracle.west);
-\draw[arrow] (db.east) -- node[lab, below, sloped] {permits / denies} (oracle.west);
-\draw[arrow] (oracle) -- (verdict);
-
-\draw[dashed, black!50] (3.0,1.5) -- (7.4,1.5)
-  node[lab, right, black!70] {};
-\node[lab, black!70] at (5.2,1.5) [fill=white, inner sep=1pt]
-  {measured independently};
-
-\end{tikzpicture}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}c@{}}
+\textbf{Inputs:} captured corpus $+$ principal lattice \\
+$\downarrow$ \\
+\textsc{app} probe: replay each request as another principal \\
+\textsc{db} probe: evaluate each policy as the app's role \\
+\emph{(the two probes are measured independently)} \\
+$\downarrow$ \\
+Join on (resource, ordered principal pair) \\
+$\downarrow$ \\
+Four-cell oracle \\
+$\downarrow$ \\
+\textsc{defended} $\cdot$ \textsc{latent} \\
+\textsc{broken-feature} $\cdot$ \textsc{breach} \\
+\end{tabular}
 \caption{The two enforcement layers are measured separately and joined on
-(resource, ordered principal pair). No step correlates an HTTP request with
-the SQL statements it caused: that correlation is the fragile part of such a
+(resource, ordered principal pair). No step correlates an HTTP request with the
+SQL statements it caused: that correlation is the fragile part of such a
 design, and nothing measured here needs it.}
 \label{fig:architecture}
-\end{figure*}
+\end{figure}

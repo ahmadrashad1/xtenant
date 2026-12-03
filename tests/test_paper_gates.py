@@ -206,7 +206,10 @@ def test_architecture_figure_shows_the_join_not_a_correlation():
     independently and joined on a key, never correlated through logs."""
     text = (ROOT / "paper" / "figures" / "architecture.tex").read_text()
     assert "resource" in text and "pair" in text
-    assert "tikzpicture" in text
+    # A plain arrow flow, one column wide: the drawn version overlapped
+    # neighbouring text in the two-column layout.
+    assert "\\downarrow" in text
+    assert "tikzpicture" not in text
 
 
 def test_page_counter_reads_compressed_pdfs():
