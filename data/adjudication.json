@@ -1,0 +1,15 @@
+{
+ "retrieved": "2026-12-02",
+ "removed_from_group_A": {
+  "BerriAI/litellm": "only hit is a test for request-log indexes",
+  "citusdata/citus": "a Postgres extension; hits are its regression suite",
+  "pgplex/pgschema": "a schema-diff tool; hits are test data",
+  "niledatabase/niledatabase": "a multi-tenant Postgres platform, not an application"
+ },
+ "confirmed_group_A": {
+  "Django-CRM/Django-CRM": "backend/common/rls module; uses FORCE",
+  "melgarafael/DeskcommCRM": "Supabase RLS migrations; uses FORCE",
+  "logto-io/logto": "RLS in schema alterations",
+  "outsourc-e/hermes-workspace": "RLS in schema SQL"
+ }
+}

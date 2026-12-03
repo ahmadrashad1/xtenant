@@ -1,7 +1,10 @@
-\documentclass[conference]{IEEEtran}
+\documentclass[journal]{IEEEtran}
 \usepackage{booktabs}
 \usepackage{url}
 \usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 \usetikzlibrary{arrows.meta}
 \input{figures}
 
@@ -125,7 +128,78 @@ access~\cite{rennhard2022automating,kushnir2021automated} and fuzzing
 approaches for particular language ecosystems~\cite{bachunter2025} share the
 same two properties: a flat principal model, and no observation below HTTP.
 
+\subsection{Row-level security in PostgreSQL}
+
+Every measurement in this paper depends on six properties of PostgreSQL's
+row-level security, and two defects in our own instrument turned on them, so
+we state them precisely.
+
+\textbf{Enabling is not forcing.} \texttt{ALTER TABLE \ldots\ ENABLE ROW LEVEL
+SECURITY} applies policies to every role \emph{except} the table's owner and
+superusers. \texttt{FORCE ROW LEVEL SECURITY} additionally applies them to the
+owner. A table that is enabled but not forced is unprotected against any
+connection made as its owner --- and applications commonly connect as the
+role that ran their migrations, which owns the tables.
+
+\textbf{\texttt{BYPASSRLS} is a role attribute.} A role created with it
+ignores every policy on every table, regardless of \texttt{FORCE}.
+
+\textbf{Policies are granted to roles.} \texttt{CREATE POLICY \ldots\ TO r}
+applies only to sessions acting as \texttt{r} or a member of it. A permissive
+\texttt{USING (true)} granted to an administrative role says nothing about
+what the application's role may do; an instrument that ignores the
+\texttt{TO} clause will report reach the application does not have, as ours
+did until a test caught it (\S\,\ref{sec:limits}).
+
+\textbf{Permissive policies are OR-ed; restrictive policies are AND-ed.} A row
+is visible if any permissive policy for the command admits it and every
+restrictive policy does. One overly broad permissive policy therefore defeats
+every narrow one beside it.
+
+\textbf{Reads and writes have separate policies.} A table may restrict
+\texttt{SELECT} to the asking tenant while its \texttt{UPDATE} policy admits
+every row. A write probe that reads the column it writes --- \texttt{UPDATE t
+SET c = c} --- has its row selection constrained by the \texttt{SELECT} policy
+and so cannot observe that difference.
+
+\textbf{Identity reaches the database as a session setting.} A policy can only
+refer to the asking principal through something the application tells the
+database: a setting read with \texttt{current\_setting}, or a function such as
+\texttt{auth.uid()} that reads one. A predicate may also call a
+\texttt{security definer} function, which runs with its owner's privileges and
+can hide the tenant comparison from anyone reading the policy text. A policy
+cannot constrain the tenant if no setting carries it.
+
 \section{The Tenant Axis}
+
+\subsection{Definitions}
+
+Let $P$ be the set of principals of a deployment, each $p \in P$ a tuple
+$(t_p, r_p, u_p, k_p)$ of tenant, role, user and session kind, and let $R$ be
+its tenant-owned resources, with $\mathit{own}(x) \in T$ the tenant owning
+$x \in R$. For an ordered pair $(a, v)$ we write
+\[
+\mathit{axis}(a, v) =
+\begin{cases}
+\textsc{tac} & t_a \neq t_v \\
+\textsc{vac} & t_a = t_v,\ r_a \neq r_v \\
+\textsc{hac} & t_a = t_v,\ r_a = r_v,\ u_a \neq u_v .
+\end{cases}
+\]
+A layer $L \in \{\textsc{app}, \textsc{db}\}$ induces a relation
+$\mathit{permits}_L(p, x, o)$ for an operation $o \in \{\mathit{read},
+\mathit{write}\}$. A \emph{broken tenant access control} is a triple
+$(a, x, o)$ such that
+\[
+t_a \neq \mathit{own}(x) \;\wedge\;
+\mathit{permits}_{\textsc{app}}(a, x, o) \wedge
+\mathit{permits}_{\textsc{db}}(a, x, o),
+\]
+and a layer $L$ \emph{covers} the tenant axis for $x$ and $o$ when
+$\neg\,\mathit{permits}_L(a, x, o)$ for every $a$ with $t_a \neq
+\mathit{own}(x)$. The \textsc{latent} verdict is the case in which
+\textsc{app} covers and \textsc{db} does not: no triple is a breach, and the
+tenant boundary rests on one layer.
 
 \subsection{Principals and axes}
 
@@ -156,6 +230,24 @@ cross-tenant reach is reported as the measured cost of having a platform
 operator at all, not as a defect.
 
 \subsection{The four-cell oracle}
+
+\begin{table}[t]
+\caption{The four-cell oracle for one resource and one ordered cross-tenant
+principal pair.}
+\label{tab:oracle}
+\centering
+\begin{tabular}{llll}
+\toprule
+Application & Database & Verdict & Meaning \\
+\midrule
+denies & denies & \textsc{defended} & both layers hold \\
+denies & permits & \textsc{latent} & one missing check from exposure \\
+permits & denies & \textsc{broken-feature} & feature fails; fix often widens \\
+permits & permits & \textsc{breach} & confirmed cross-tenant access \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 
 For a resource and an ordered cross-tenant pair, each layer either permits or
 denies, giving four verdicts.
@@ -229,6 +321,36 @@ probe as the ground truth. The audit says where to look; only executing the
 policy settles what it enforces. This is the paper's thesis applied to its own
 instrument.
 
+
+\begin{algorithm}[t]
+\caption{Is policy $\pi$ on table $\tau$ tenant-referencing?}
+\label{alg:audit}
+\begin{algorithmic}[1]
+\Require policy $\pi$ granted to the application's role; tenant column $c$
+\For{each clause $\kappa$ of $\mathit{expr}(\pi)$, split on \textsc{and}/\textsc{or}}
+  \If{$\kappa$ compares $c$ (allowing casts) \textbf{and} reads identity
+      \textbf{and} $\kappa$ is not $c_{\tau} = c_{\tau'}$}
+    \State \Return \textbf{true}
+  \EndIf
+\EndFor
+\For{each function $f$ called in $\mathit{expr}(\pi)$ \emph{with $c$ as an argument}}
+  \If{$\mathit{body}(f)$ reads identity \textbf{and} compares a tenant column
+      other than as a row-to-row join}
+    \State \Return \textbf{true}
+  \EndIf
+\EndFor
+\State \Return \textbf{false}
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:audit} states the test. Each guard exists because a simpler
+version was wrong on a real subject: casts are allowed because the catalogue
+renders a mismatched column as \texttt{(c)::text}; row-to-row joins are
+excluded because a parent/child consistency check names the tenant column
+without constraining the asker; and a function is resolved only when the policy
+passes it the tenant column, because a platform-administrator helper whose body
+mentions some tenant column otherwise counts as a tenant binding.
+
 \subsection{Markers instead of response similarity}
 
 Every record the instrument seeds carries a marker derived from its owning
@@ -260,14 +382,48 @@ it.
 
 \subsection{E2: How tenancy is enforced in the wild}
 
-A mechanical selection rule over public repositories produces a population of
-candidate multi-tenant applications, classified by whether tenancy is enforced
-in the database, by physical schema separation, or in application code alone.
-We report both the mechanical output and the adjudicated set, because reading
-the evidence changed the classification in several cases: a repository whose
-only matches were test fixtures, translation strings, or documentation about a
-different system is not a subject. The lesson generalises --- a count of
-pattern matches is evidence, never a classification.
+To ask where open-source multi-tenant applications enforce isolation, we
+defined a selection rule over public repositories and applied it mechanically:
+eight repository searches for multi-tenancy, each limited to projects with at
+least a thousand stars and activity in the preceding six months, followed by
+exclusion of teaching material, scaffolding and libraries by a fixed token
+list. The rule discovered \result{e2.discovered} repositories and retained
+\result{e2.screened} after screening. Each was then probed by code search for
+row-level security, a tenant column, and per-tenant schemas.
+
+\begin{table}[t]
+\caption{Mechanical classification of the screened population, before
+adjudication.}
+\label{tab:e2}
+\centering
+\begin{tabular}{lr}
+\toprule
+Group & Repositories \\
+\midrule
+A\ \ tenancy enforced by row-level security & \result{e2.mechanical.A} \\
+B\ \ per-tenant schemas (unconfirmed) & \result{e2.mechanical.B} \\
+C\ \ tenant column, application-only & \result{e2.mechanical.C} \\
+D\ \ no tenant boundary found & \result{e2.mechanical.D} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:e2} is a screen, and we report it as one. Most of what the
+discovery queries admitted is not multi-tenant software at all: author-written
+topics and descriptions admit boilerplate and unrelated tools, which is why
+group D dominates. Reading the paths behind group A removed
+\result{e2.adjudicated.removed} of its \result{e2.mechanical.A} members --- one
+whose only match was a test, a database extension whose matches were its own
+regression suite, a schema-comparison tool, and a database platform rather than
+an application --- leaving \result{e2.adjudicated.A}. The adjudicated set
+supplied our third subject, the only one that forces row-level security.
+
+The lesson is methodological as well as substantive. A count of pattern
+matches is evidence, never a classification, and a population study that
+reported the mechanical figures would have overstated database-enforced
+tenancy by a factor of two. Database-level enforcement of tenancy is, on this
+evidence, the exception among widely used open-source multi-tenant
+applications rather than the rule.
 
 \subsection{E3: Structural audit}
 \label{sec:e3}
@@ -325,6 +481,19 @@ That a subject which binds the tenant everywhere scores
 evidence the measure does not systematically under-count: it separates three
 designs rather than returning a low number everywhere.
 
+\textbf{Row-level security is not monotone over time.} windmill's history
+shows protection being removed as well as added. Across
+\result{census.windmill.migrations_total} migrations, row-level security is
+enabled \result{census.windmill.enable_rls} times and disabled
+\result{census.windmill.disable_rls} times, and \result{census.windmill.drop_policy}
+policies are dropped against \result{census.windmill.create_policy} created.
+One table that held client credentials had its protection removed outright;
+two job tables lost theirs in one migration and a successor regained it in a
+later one, leaving an interval in which the job data carried no policy. A
+structural audit of a single release measures a moment, and a subject's
+protection can regress between two of them without any change a reviewer of
+the application code would see.
+
 \textbf{Forced row-level security is a distribution, not an absence.}
 Django-CRM forces it on every one of the
 \result{e3.djangocrm.rls_forced} tables it protects; the other two force it
@@ -378,7 +547,29 @@ dropped from a policy, row-level security switched off on a live table,
 replaced by an unconditional one, and identity set at session scope so a pooled
 connection carries one request's identity into the next.
 
-The database probe detects \result{e4.detected} of \result{e4.faults}. The
+
+\begin{table}[t]
+\caption{Seeded faults, the real-subject pattern each is drawn from, and
+whether the database probe detected it. No fault-free control table was
+reported as faulty.}
+\label{tab:faults}
+\centering
+\begin{tabular}{llc}
+\toprule
+Fault & Observed in & Detected \\
+\midrule
+F1\ tenant predicate dropped & windmill's policy shape & \result{e4.F1.detected} \\
+F2\ RLS disabled on a live table & windmill, three times & \result{e4.F2.detected} \\
+F3\ \textsc{bypassrls} on app role & windmill's admin role & \result{e4.F3.detected} \\
+F4\ policy becomes \texttt{USING (true)} & 33 windmill policies & \result{e4.F4.detected} \\
+F5\ identity at session scope & Django-CRM, by design & \result{e4.F5.detected} \\
+\midrule
+Controls with no fault & & \result{e4.false_positives} of \result{e4.controls} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The database probe detects \result{e4.detected} of \result{e4.faults}, and reports none of \result{e4.controls} fault-free control tables as faulty. The
 undetected fault is the pooled-connection one, which changes no schema and is
 by construction outside a structural probe's reach. That outcome was
 registered as a prediction before the run.
@@ -496,6 +687,59 @@ probe performs no write at all. The screen/ground-truth distinction above is
 the general lesson: a static measure of an access-control policy is a
 hypothesis about it.
 
+\subsection{Implications for practitioners}
+
+Four recommendations follow directly from what we measured.
+
+\textbf{Force row-level security.} Two of our three subjects enable it on
+forty-one tables and force it on none, so any connection made as the tables'
+owner --- commonly the role that ran the migrations --- bypasses every policy.
+\texttt{FORCE ROW LEVEL SECURITY} is one statement per table.
+
+\textbf{Carry the tenant into the database explicitly.} A policy cannot
+constrain a tenant the database is never told about. One subject's policies
+read only the user, and are correct today because of a username guarantee made
+elsewhere; that is a dependency, not a control.
+
+\textbf{Scope identity to the transaction.} Setting the tenant with
+\texttt{set\_config(\ldots, false)} on a pooled connection lets one request's
+identity reach the next. One subject does this deliberately and guards it in
+its pool configuration; it is still the property most worth testing.
+
+\textbf{Test the database layer, not only the API.} Every one of these
+properties is invisible to a test that observes HTTP responses: the
+application answers the same way whether or not the database would have held.
+
+\subsection{Threats to validity}
+\label{sec:limits}
+
+\textbf{Construct validity.} The structural audit's tenant-referencing measure
+is a screen, not a verdict. On the best-enforced subject every one of its
+flags was a deliberate, documented exclusion, and on another it counted three
+policies whose tenant comparison turned out to be a lookup key. We treat the
+dynamic probe as the ground truth for that reason.
+
+\textbf{Internal validity.} Two defects in our own probe produced findings
+that were wrong before they were caught: it once counted policies granted to a
+different role, which manufactured write reach the application did not have,
+and it once measured write reach with a statement whose row selection was
+constrained by the read policy. Both are fixed, each with a test that failed
+first. A third error was in the experimental design rather than the code --- an
+adversary holding two tenants' credentials --- and the findings it produced are
+retracted in \S\,VI-E.
+
+\textbf{External validity.} Three subjects, of which one is anonymised and one
+was deployed. The population study shows that most widely used open-source
+multi-tenant applications enforce tenancy in application code alone; the
+subjects that use row-level security are the minority, and we cannot claim
+they are representative of it.
+
+\textbf{Reliability.} Every figure is generated from a committed results file,
+the manuscript does not build if a cited figure lacks one, and every reference
+is checked against the DOI registry's recorded title. The schemas are rebuilt
+from each subject's own migrations, and the migrations that did not apply are
+listed with their errors.
+
 \section{Related Work}
 
 \textbf{Black-box detection of access-control flaws.} The line this work
@@ -559,6 +803,26 @@ systems which look equally protected --- row-level security enabled on about
 forty tables each --- place their tenant boundary in completely different
 places. One of them places it entirely in application code, and no tool that
 watches only HTTP responses would report that.
+
+\section*{Ethics and Disclosure}
+
+No real personal data was used at any stage; every tenant, user and record was
+synthetic and generated from a seed. Every subject ran in a container on a
+network with no route to the internet. No finding in this paper is a claim
+that a deployed system is vulnerable: the field study returned no
+\textsc{breach} verdict, and the structural findings describe where each
+system's tenant boundary rests rather than a way to cross it. A disclosure
+record is kept with the artifact, and any future cross-tenant finding against
+a third-party system will be reported to its maintainers before publication.
+
+\section*{Data Availability}
+
+The instrument, the seeded fault set, every results file, the scripts that
+generate each figure, and the container definitions are in the artifact
+repository given in the abstract. The two commercial subjects' schemas are not
+public; their measurements are included, and the paper's claim about systems
+that do bind the tenant also rests on a public, licensed subject so that it can
+be checked independently.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

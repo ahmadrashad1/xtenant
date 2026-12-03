@@ -59,10 +59,34 @@ def figures() -> dict[str, object]:
                 r["verdict"] == "LATENT" and r["dimension"] == dimension
                 for r in rows)
 
+    population = RESULTS.parent / "data" / "population.json"
+    classified = RESULTS.parent / "data" / "results.json"
+    adjudication = RESULTS.parent / "data" / "adjudication.json"
+    if population.exists() and classified.exists():
+        pop = json.loads(population.read_text())
+        rows = json.loads(classified.read_text())["results"]
+        out["e2.discovered"] = len(pop["kept"]) + len(pop["dropped"])
+        out["e2.screened"] = len(pop["kept"])
+        for group in "ABCD":
+            out[f"e2.mechanical.{group}"] = sum(
+                r["strategy"].startswith(group) for r in rows)
+        if adjudication.exists():
+            adj = json.loads(adjudication.read_text())
+            out["e2.adjudicated.removed"] = len(adj["removed_from_group_A"])
+            out["e2.adjudicated.A"] = len(adj["confirmed_group_A"])
+
     e4 = _rows("E4-fixture.csv")
     if e4:
-        out["e4.faults"] = len(e4)
-        out["e4.detected"] = sum(r["detected"] == "True" for r in e4)
+        faults = [r for r in e4 if r.get("is_control") != "True"]
+        controls = [r for r in e4 if r.get("is_control") == "True"]
+        out["e4.faults"] = len(faults)
+        out["e4.detected"] = sum(r["detected"] == "True" for r in faults)
+        out["e4.controls"] = len(controls)
+        out["e4.false_positives"] = sum(r["detected"] == "True"
+                                        for r in controls)
+        for row in faults:
+            out[f"e4.{row['fault_id']}.detected"] = (
+                "yes" if row["detected"] == "True" else "no")
 
     for row in _rows("E6-fixture.csv"):
         if row["status"] == "measured":
