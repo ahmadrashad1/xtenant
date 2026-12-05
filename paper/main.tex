@@ -31,12 +31,16 @@ its \result{e3.djangocrm.policies} policies and forces row-level security on
 every table it protects, one does so in \result{e3.crm_a.tenant_bound} of
 \result{e3.crm_a.policies}, and one in \result{e3.windmill.tenant_bound} of
 \result{e3.windmill.policies}. Two of the three never force row-level security.
-In a deployed windmill, the application refused every cross-workspace request,
-yet the database returned another workspace's folder and membership rows to a
-single-workspace member: \result{e5.windmill.latent} verdicts that no
-response-based tool can observe. OWASP ZAP, replaying the same requests under
-the other session, flagged none of them. The exposure has been reported to the
-maintainers. The artifact is at https://github.com/ahmadrashad1/xtenant.
+In a deployed windmill, the application refused every cross-workspace request
+--- OWASP ZAP, replaying them under the other session, flagged nothing --- yet
+the database layer, evaluated under one member's identity, did not itself bind
+the workspace: \result{e5.windmill.latent} \textsc{latent} verdicts that no
+response-based tool can observe. windmill's maintainers confirm this is
+intended: row-level security is defence-in-depth, and the tenant boundary is
+enforced in the application. That is what the \textsc{latent} verdict is for ---
+it locates where isolation rests on a single layer, a design property to
+measure rather than a breach to claim. The artifact is at
+https://github.com/ahmadrashad1/xtenant.
 \end{abstract}
 
 \section{Introduction}
@@ -85,10 +89,11 @@ tool that observes responses reports it as a success.
 
 \textbf{We report what the measurement finds.} The structural audit and the
 field study show that the two layers can disagree in a deployed system. In
-windmill, the database returns another workspace's folder and membership rows to
-a single-workspace member, while the application refuses. Section~\ref{sec:e5}
-gives the evidence, and the reporting of that finding to the maintainers is
-described in the Ethics and Disclosure section.
+windmill, the application refuses a single-workspace member's cross-workspace
+requests, while the database policies, read under that member's identity, do not
+themselves bind the workspace. Its maintainers confirm this is by design
+(\S\,\ref{sec:e5}): the disagreement is a defence-in-depth property our method
+makes measurable, not a vulnerability we claim.
 
 The remainder of the paper is organised as follows. Section~II describes the
 base method and what its design leaves out. Section~III defines the axis and
@@ -623,13 +628,27 @@ workspaces for those two tables. The structural audit flags the same tables as
 having a tenant column without a binding policy, which is the screen agreeing
 with the measurement.
 
-This is the case the threat model excludes from silence: a single-workspace
-member reads information about another tenant's folders and membership while
-the application refuses. It is a database-layer exposure, not an application
-data leak, and we report it as \textsc{latent}. Before this paper is public the
-finding will be reported to windmill's maintainers; the disclosure record is in
-\texttt{DISCLOSURE.md}, and the paper will not be submitted without that record
-being complete.
+We report this as \textsc{latent}, not as a breach or an exposure: the
+database, read under a single-workspace member's identity, would return another
+tenant's folder and membership rows while the application refuses, and no
+response-based tool sees the disagreement.
+
+\textbf{Maintainer response.} We reported the measurement to windmill's
+maintainers (advisory GHSA-pg6g-prcc-g44v). They closed it as not applicable,
+and they are correct: row-level security in windmill is defence-in-depth beneath
+application-level workspace scoping, not the tenant boundary itself. The session
+settings the database reads are written by the trusted backend on its own
+connections; a workspace member cannot obtain such a connection or choose those
+settings, so the condition our probe applies is not one the threat model's
+attacker can produce. Their reply also corroborates, from the system's designer,
+the structural reading of \S\,\ref{sec:e3}: the policies do not name the
+workspace because they were never meant to be the boundary. The one path that
+would be in scope --- a pooled backend connection carrying one request's
+identity into the next --- we checked and ruled out: windmill sets every session
+setting with transaction scope (\texttt{set\_config(\dots, true)}) inside the
+per-request transaction, so Postgres discards it before the connection is
+reused. The disclosure record, with the maintainers' response in full, is in
+\texttt{DISCLOSURE.md}.
 
 \textbf{What this does not show.} It is one deployment, one version, two
 workspaces, and a corpus of four endpoints. We have not measured windmill's
@@ -768,6 +787,14 @@ flags was a deliberate, documented exclusion, and on another it counted three
 policies whose tenant comparison turned out to be a lookup key. We treat the
 dynamic probe as the ground truth for that reason.
 
+\textbf{Interpretation.} A \textsc{latent} verdict means the database would
+permit what the application denies; it is not a demonstrated breach, and whether
+it matters depends on whether the database is intended as a tenant boundary. In
+our one deployed subject the maintainers state it is not, and we confirmed that
+the application layer cannot be bypassed into the database within the threat
+model (\S\,\ref{sec:e5}). We therefore claim \textsc{latent} as a measure of
+defence-in-depth posture, not as a vulnerability in windmill.
+
 \textbf{Internal validity.} Two defects in our own probe produced findings
 that were wrong before they were caught: it once counted policies granted to a
 different role, which manufactured write reach the application did not have,
@@ -849,9 +876,12 @@ that of large-scale vulnerability studies~\cite{li2017patches}.
 Multi-tenant software has a tenant boundary that its vulnerability detectors
 were not built to see. We defined the axis that carries it, measured both layers
 that enforce it, and showed that the layers can disagree in a deployed system.
-In that system the application refused every cross-workspace request, and the
-database still returned another workspace's folder and membership rows to a
-single-workspace member. An HTTP replay tool flagged none of the same requests.
+In that system the application refused every cross-workspace request --- an HTTP
+replay tool flagged none --- while the database policies, read under one
+member's identity, did not themselves bind the workspace. Its maintainers
+confirm that is by design: the database is defence-in-depth, not the tenant
+boundary. Our contribution is not that disagreement but the ability to measure
+it before an incident does.
 
 Three things follow for practice. Row-level security should be forced on every
 table that holds tenant data, because without \texttt{FORCE} the table's owner
@@ -870,7 +900,9 @@ reproduction of the base method was not possible from its released artifact.
 The population study is a screen, and its adjudicated set contains three
 subjects, one of which is anonymised. Future work should measure the remaining
 baselines, extend the field study to further subjects and configurations, and
-repeat the measurement against windmill once its maintainers have responded.
+apply the method to systems that do treat the database as a tenant boundary,
+where a \textsc{latent} verdict would carry the weight this one, by the
+maintainers' design, did not.
 
 
 \bibliographystyle{IEEEtran}
