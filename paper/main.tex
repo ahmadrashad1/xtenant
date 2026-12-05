@@ -266,7 +266,7 @@ permits & permits & \textsc{breach} & confirmed cross-tenant access \\
 
 
 For a resource and an ordered cross-tenant pair, each layer either permits or
-denies, giving four verdicts.
+denies, giving the four verdicts of Table~\ref{tab:oracle}.
 
 \textsc{defended}: both layers deny. \textsc{broken-feature}: the application
 permits and the database denies, so the feature fails; the common remedy is a
@@ -556,8 +556,9 @@ absent.
 \subsection{E4: A labelled fault set}
 
 No public corpus of tenant-isolation defects exists --- which is the gap this
-paper is about --- so ground truth is seeded. Each fault is drawn from a
-pattern observed in a real subject rather than invented: a tenant predicate
+paper is about --- so ground truth is seeded (Table~\ref{tab:faults}). Each
+fault is drawn from a pattern observed in a real subject rather than invented: a
+tenant predicate
 dropped from a policy, row-level security switched off on a live table,
 \textsc{bypassrls} granted to the application's role, a tenant-bound policy
 replaced by an unconditional one, and identity set at session scope so a pooled
