@@ -4,6 +4,8 @@
 \usepackage{amsmath}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \input{figures}
 
 \begin{document}
@@ -482,7 +484,10 @@ Tenant column, no row-level security &
 \end{tabular}
 \end{table}
 
-The three subjects form a spectrum rather than a pair. Django-CRM references
+\input{figures/policy_comparison}
+
+The three subjects form a spectrum rather than a pair, shown in
+Fig.~\ref{fig:policy-comparison}. Django-CRM references
 the tenant in \result{e3.djangocrm.tenant_bound} of
 \result{e3.djangocrm.policies} policies --- every one. The commercial CRM does
 so in \result{e3.crm_a.tenant_bound} of \result{e3.crm_a.policies}. windmill

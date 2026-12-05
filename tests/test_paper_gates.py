@@ -92,6 +92,7 @@ def test_every_experiment_has_a_subsection():
 def test_manuscript_compiles_and_is_within_the_page_budget(tmp_path):
     for name in ("main.tex", "refs.bib", "figures.tex"):
         shutil.copy(ROOT / "paper" / name, tmp_path / name)
+    shutil.copytree(ROOT / "paper" / "figures", tmp_path / "figures")
     subprocess.run(["pdflatex", "-interaction=nonstopmode", "main.tex"],
                    cwd=tmp_path, capture_output=True, check=False)
     pdf = tmp_path / "main.pdf"
@@ -179,6 +180,32 @@ def test_e3_table_has_a_column_per_subject():
     table = table_text("tab:e3", TEX)
     for key in ("e3.windmill.", "e3.crm_a.", "e3.djangocrm."):
         assert key in table, key
+
+
+def test_policy_comparison_figure_is_included_and_referenced():
+    """The supervisor requires every float to be referenced in the text."""
+    text = TEX.read_text()
+    assert r"\input{figures/policy_comparison}" in text
+    assert r"\ref{fig:policy-comparison}" in text
+    assert (ROOT / "paper" / "figures" / "policy_comparison.tex").exists()
+
+
+def test_policy_comparison_figure_matches_the_results():
+    """Its bars are baked from figures.json by make_figures, so a hand-edit of
+    the generated file would make the figure disagree with the text. Re-derive
+    and compare, the same discipline the \\result macros get."""
+    import json
+    figs = json.loads((ROOT / "results" / "figures.json").read_text())
+    chart = (ROOT / "paper" / "figures" / "policy_comparison.tex").read_text()
+    coords = re.findall(r"coordinates \{([^}]+)\}", chart)
+    assert len(coords) == 2, "expected a totals plot and a tenant-bound plot"
+    parse = lambda line: {x: int(v)
+                          for x, v in re.findall(r"\(([^,]+),(\d+)\)", line)}
+    totals, bound = parse(coords[0]), parse(coords[1])
+    for key, label in (("windmill", "windmill"), ("crm_a", "CRM"),
+                       ("djangocrm", "Django-CRM")):
+        assert totals[label] == figs[f"e3.{key}.policies"], label
+        assert bound[label] == figs[f"e3.{key}.tenant_bound"], label
 
 
 def test_paper_states_that_force_is_a_distribution():
